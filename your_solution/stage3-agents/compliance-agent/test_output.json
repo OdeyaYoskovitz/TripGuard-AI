@@ -1,0 +1,30 @@
+{
+  "preflight": {
+    "eligible_destinations": [
+      "ETH",
+      "LON"
+    ],
+    "rejected_destinations": {
+      "ATH": [
+        {
+          "code": "passport",
+          "traveler_id": "yael",
+          "message": "ATH: passport valid until 2027-05-20; required 2027-06-25"
+        }
+      ]
+    }
+  },
+  "review": {
+    "agent": "compliance",
+    "status": "veto",
+    "violations": [
+      {
+        "code": "accessibility",
+        "message": "dana: A-ETH-03 has 40 steps; limit 10"
+      }
+    ],
+    "recommendation": "Correct the reported constraint violations.",
+    "recommendation_source": "fallback",
+    "llm_error_type": "APIConnectionError"
+  }
+}

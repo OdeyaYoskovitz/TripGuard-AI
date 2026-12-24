@@ -1,0 +1,199 @@
+{
+  "scenario_id": "s3",
+  "status": "feasible",
+  "destination": "ETH",
+  "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+  "transport": [
+    {
+      "transport_id": "T-ETH-F1",
+      "date": "2027-03-21",
+      "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+    },
+    {
+      "transport_id": "T-ETH-R2",
+      "date": "2027-03-25",
+      "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+    }
+  ],
+  "lodging": [
+    {
+      "hotel_id": "H-ETH-1",
+      "check_in": "2027-03-21",
+      "check_out": "2027-03-25",
+      "rooms": [
+        {
+          "room_type": "double",
+          "traveler_ids": ["noa", "dana"]
+        }
+      ]
+    },
+    {
+      "hotel_id": "H-ETH-2",
+      "check_in": "2027-03-21",
+      "check_out": "2027-03-25",
+      "rooms": [
+        {
+          "room_type": "double",
+          "traveler_ids": ["itai", "ran"]
+        },
+        {
+          "room_type": "single",
+          "traveler_ids": ["yael"]
+        }
+      ]
+    }
+  ],
+  "days": [
+    {
+      "date": "2027-03-21",
+      "items": [
+        {
+          "activity_id": "A-ETH-01",
+          "start": "09:30",
+          "end": "12:30",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-06",
+          "start": "13:00",
+          "end": "14:30",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-04",
+          "start": "17:00",
+          "end": "19:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-22",
+      "items": [
+        {
+          "activity_id": "A-ETH-02",
+          "start": "08:00",
+          "end": "13:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-06",
+          "start": "13:30",
+          "end": "15:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-23",
+      "items": [
+        {
+          "activity_id": "A-ETH-08",
+          "start": "10:00",
+          "end": "12:00",
+          "traveler_ids": ["noa", "dana"]
+        },
+        {
+          "activity_id": "A-ETH-03",
+          "start": "10:00",
+          "end": "12:00",
+          "traveler_ids": ["itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-06",
+          "start": "12:30",
+          "end": "14:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-24",
+      "items": [
+        {
+          "activity_id": "A-ETH-01",
+          "start": "09:00",
+          "end": "12:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-06",
+          "start": "12:30",
+          "end": "14:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-04",
+          "start": "17:00",
+          "end": "19:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-25",
+      "items": [
+        {
+          "activity_id": "A-ETH-08",
+          "start": "10:00",
+          "end": "12:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        },
+        {
+          "activity_id": "A-ETH-06",
+          "start": "12:30",
+          "end": "14:00",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]
+        }
+      ]
+    }
+  ],
+  "documents": [],
+  "tradeoffs": [
+    {
+      "traveler_id": "yael",
+      "issue": "Yael's passport expires on 2027-05-20.",
+      "decision": "Select ETH instead of ATH or LON.",
+      "reason": "ATH requires passport validity for at least three months after departure, until 2027-06-25. ETH has no passport validity requirement. LON remains possible regarding passport validity but requires additional documents and higher transportation costs."
+    },
+    {
+      "traveler_id": "noa",
+      "issue": "Noa prefers quiet surroundings and nature activities.",
+      "decision": "Assign Noa to H-ETH-1 and include nature and quiet activities.",
+      "reason": "The selected hotel is quiet and the itinerary includes multiple nature activities."
+    },
+    {
+      "traveler_id": "dana",
+      "issue": "Dana cannot climb more than 10 steps.",
+      "decision": "Assign Dana to H-ETH-1 and schedule A-ETH-08 instead of A-ETH-03 on the third day.",
+      "reason": "A-ETH-03 requires 40 steps. Dana's selected activities and accommodation respect her accessibility constraint."
+    },
+    {
+      "traveler_id": "itai",
+      "issue": "Itai requires vegetarian meals and prefers nightlife.",
+      "decision": "Schedule vegetarian meals at A-ETH-06 and assign accommodation at H-ETH-2.",
+      "reason": "All scheduled meals accommodate his dietary requirement. His accommodation is centrally located, but his nightlife preference is not fully satisfied by the scheduled activities."
+    },
+    {
+      "traveler_id": "ran",
+      "issue": "Ran has a personal budget limit of 6000 ILS.",
+      "decision": "Assign Ran to a shared double room at H-ETH-2.",
+      "reason": "His transportation costs 560 ILS, accommodation costs 1400 ILS, and activities cost 1505 ILS, resulting in a personal total of 3465 ILS."
+    },
+    {
+      "issue": "Return flight requires airport check-in and transfer time.",
+      "decision": "Finish all scheduled activities by 14:00 on the final day.",
+      "reason": "The return flight departs at 19:30. The group must leave for the airport no later than 16:00 to allow a 30-minute transfer and 180-minute check-in buffer."
+    }
+  ],
+  "budget": {
+    "total": 19155,
+    "by_category": {
+      "transport": 2800,
+      "lodging": 8400,
+      "activities": 7955,
+      "documents": 0,
+      "local_transport": 0
+    }
+  }
+}

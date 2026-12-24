@@ -1,0 +1,269 @@
+#agent-flow[hidden],
+#agent-strip[hidden] {
+    display: none;
+}
+
+.agent-flow {
+    --event-color: var(--accent);
+    --event-bg: #123047;
+    margin: 18px 0;
+}
+
+.agent-flow[data-action="veto"] {
+    --event-color: var(--red);
+    --event-bg: #352332;
+}
+
+.agent-flow[data-action="approve"] {
+    --event-color: var(--green);
+    --event-bg: #153528;
+}
+
+.agent-flow[data-action="escalate"] {
+    --event-color: var(--amber);
+    --event-bg: #352d1d;
+}
+
+.flow-message {
+    padding: 12px 14px;
+    border: 1px solid var(--stroke);
+    border-inline-start: 3px solid var(--event-color);
+    border-radius: 8px;
+    background: var(--event-bg);
+}
+
+.flow-message-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.flow-action {
+    color: var(--event-color);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.flow-route {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+#flow-meta {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Agent communication graph */
+
+.flow-network {
+    padding: 16px 0;
+}
+
+.flow-hub {
+    display: flex;
+    justify-content: center;
+}
+
+.flow-hub .flow-node {
+    width: min(235px, 60%);
+}
+
+.flow-node {
+    min-width: 0;
+    padding: 10px 8px;
+    background: var(--surface-raised);
+    border: 1px solid var(--stroke);
+    border-radius: 9px;
+    text-align: center;
+}
+
+.flow-node strong {
+    display: block;
+    font-size: 13px;
+}
+
+.flow-node small {
+    display: block;
+    font-size: 11px;
+}
+
+.flow-node.sending,
+.flow-node.receiving {
+    border-color: var(--event-color);
+    background: var(--event-bg);
+}
+
+.flow-node.receiving:not(.sending) {
+    border-style: dashed;
+}
+
+.flow-role {
+    display: block;
+    min-height: 16px;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--event-color);
+    letter-spacing: .5px;
+}
+
+.flow-trunk {
+    height: 16px;
+    width: 2px;
+    margin: 0 auto;
+    background: var(--stroke);
+}
+
+.flow-branches {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.flow-branches::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(12.5% - 3.75px);
+    right: calc(12.5% - 3.75px);
+    height: 2px;
+    background: var(--stroke);
+}
+
+.flow-branch {
+    display: grid;
+    grid-template-rows: 20px 1fr;
+    justify-items: stretch;
+    min-width: 0;
+}
+
+.flow-link {
+    position: relative;
+    width: 2px;
+    height: 20px;
+    margin: auto;
+    background: var(--stroke);
+}
+
+.flow-link.connected {
+    background: var(--event-color);
+}
+
+.flow-link.connected::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -4px;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--event-color);
+}
+
+.flow-link.incoming::after {
+    top: 0;
+    bottom: auto;
+    border-top: 0;
+    border-bottom: 7px solid var(--event-color);
+}
+
+/* Round navigation */
+
+.flow-rounds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.flow-round {
+    padding: 8px 10px;
+    background: var(--surface-raised);
+    border: 1px solid var(--stroke);
+    border-radius: 7px;
+    text-align: left;
+}
+
+.flow-round strong,
+.flow-round small {
+    display: block;
+}
+
+.flow-round.current {
+    border-color: var(--accent);
+    background: #123047;
+}
+
+/* Event shortcuts */
+
+.flow-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.flow-jump {
+    padding: 6px 10px;
+    border: 1px solid var(--stroke);
+    border-radius: 6px;
+    background: var(--surface-raised);
+    font-size: 12px;
+}
+
+.flow-jump span {
+    margin-left: 6px;
+    font-weight: 700;
+}
+
+.flow-jump[data-jump="veto"] {
+    color: var(--red);
+}
+
+.flow-jump[data-jump="revise"] {
+    color: var(--accent);
+}
+
+.flow-jump[data-jump="escalate"] {
+    color: var(--amber);
+}
+
+.flow-jump:not(:disabled):hover {
+    border-color: currentColor;
+}
+
+@media (max-width: 720px) {
+    .flow-node {
+        padding: 8px 4px;
+    }
+
+    .flow-node strong {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .flow-node small {
+        display: none;
+    }
+
+    .flow-role {
+        font-size: 8px;
+        letter-spacing: 0;
+    }
+
+    .flow-branches {
+        gap: 4px;
+    }
+
+    .flow-branches::before {
+        left: calc(12.5% - 1.5px);
+        right: calc(12.5% - 1.5px);
+    }
+}

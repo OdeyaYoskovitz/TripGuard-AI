@@ -1,0 +1,1313 @@
+[
+  {
+    "step": 1,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "פתיחת משימת תכנון",
+    "round": 1,
+    "from": "travel_agent",
+    "to": "travel_agent",
+    "details": {
+      "scenario_id": "s4"
+    }
+  },
+  {
+    "step": 2,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת מסגרת תקציב",
+    "round": 1,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "relaxes": []
+    }
+  },
+  {
+    "step": 3,
+    "agent": "budget",
+    "action": "propose",
+    "summary": "מסגרת התקציב הקבוצתי והאישי",
+    "round": 1,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "limits": {
+        "group_budget_ils": 17000,
+        "personal_budgets": {
+          "ran": 4500
+        }
+      },
+      "relaxes": []
+    }
+  },
+  {
+    "step": 4,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בדיקת היעדים המותרים",
+    "round": 1,
+    "from": "travel_agent",
+    "to": "compliance",
+    "details": {
+      "destinations": [
+        "ETH",
+        "ATH",
+        "LON"
+      ],
+      "relaxes": []
+    }
+  },
+  {
+    "step": 5,
+    "agent": "compliance",
+    "action": "veto",
+    "summary": "יעד ETH נפסל לפי אילוצי התרחיש",
+    "round": 1,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destination": "ETH",
+      "violations": [
+        {
+          "code": "abroad_only",
+          "message": "Domestic destination is not allowed"
+        }
+      ],
+      "relaxes": []
+    }
+  },
+  {
+    "step": 6,
+    "agent": "compliance",
+    "action": "veto",
+    "summary": "יעד ATH נפסל לפי אילוצי התרחיש",
+    "round": 1,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destination": "ATH",
+      "violations": [
+        {
+          "code": "passport",
+          "traveler_id": "yael",
+          "message": "ATH: passport valid until 2027-05-20; required 2027-06-11"
+        }
+      ],
+      "relaxes": []
+    }
+  },
+  {
+    "step": 7,
+    "agent": "compliance",
+    "action": "approve",
+    "summary": "תוצאת בדיקת הכניסה",
+    "round": 1,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destinations": [
+        "LON"
+      ],
+      "relaxes": []
+    }
+  },
+  {
+    "step": 8,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בדיקת חסם תחתון לעלות",
+    "round": 1,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "destinations": [
+        "LON"
+      ],
+      "relaxes": []
+    }
+  },
+  {
+    "step": 9,
+    "agent": "budget",
+    "action": "veto",
+    "summary": "יעד LON נפסל בבדיקת העלות המקדימה",
+    "round": 1,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "destination": "LON",
+      "violation": {
+        "code": "budget",
+        "lower_bound": 20825.0,
+        "limit": 17000,
+        "message": "Minimum possible cost 20825 exceeds 17000"
+      },
+      "relaxes": []
+    }
+  },
+  {
+    "step": 10,
+    "agent": "budget",
+    "action": "propose",
+    "summary": "תוצאת סינון תקציבי מקדים בלבד",
+    "round": 1,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "destinations": [],
+      "lower_bounds": {
+        "LON": 20825.0
+      },
+      "relaxes": []
+    }
+  },
+  {
+    "step": 11,
+    "agent": "travel_agent",
+    "action": "revise",
+    "summary": "הסרת יעדים שנפסלו",
+    "round": 1,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "destinations": [],
+      "relaxes": []
+    }
+  },
+  {
+    "step": 12,
+    "agent": "travel_agent",
+    "action": "escalate",
+    "summary": "כל היעדים נפסלו באילוצים הכרחיים",
+    "round": 1,
+    "from": "travel_agent",
+    "to": "human",
+    "details": {
+      "violations": [
+        "ETH: היעד בארץ בניגוד לדרישת ההנהלה.",
+        "ATH: תוקף הדרכון של יעל אינו מספיק. ATH: passport valid until 2027-05-20; required 2027-06-11",
+        "LON: חסם תחתון לעלות 20825 ש״ח, מעל לתקציב 17000 ש״ח."
+      ]
+    }
+  },
+  {
+    "step": 13,
+    "agent": "travel_agent",
+    "action": "revise",
+    "summary": "בדיקת חלופה מותנית: חידוש דרכון ואימות תוקפו לפני הנסיעה",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 14,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת מסגרת תקציב",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 15,
+    "agent": "budget",
+    "action": "propose",
+    "summary": "מסגרת התקציב הקבוצתי והאישי",
+    "round": 2,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "limits": {
+        "group_budget_ils": 17000,
+        "personal_budgets": {
+          "ran": 4500
+        }
+      },
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 16,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בדיקת היעדים המותרים",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "compliance",
+    "details": {
+      "destinations": [
+        "ETH",
+        "ATH",
+        "LON"
+      ],
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 17,
+    "agent": "compliance",
+    "action": "veto",
+    "summary": "יעד ETH נפסל לפי אילוצי התרחיש",
+    "round": 2,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destination": "ETH",
+      "violations": [
+        {
+          "code": "abroad_only",
+          "message": "Domestic destination is not allowed"
+        }
+      ],
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 18,
+    "agent": "compliance",
+    "action": "approve",
+    "summary": "תוצאת בדיקת הכניסה",
+    "round": 2,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destinations": [
+        "ATH",
+        "LON"
+      ],
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 19,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בדיקת חסם תחתון לעלות",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "destinations": [
+        "ATH",
+        "LON"
+      ],
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 20,
+    "agent": "budget",
+    "action": "veto",
+    "summary": "יעד LON נפסל בבדיקת העלות המקדימה",
+    "round": 2,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "destination": "LON",
+      "violation": {
+        "code": "budget",
+        "lower_bound": 20825.0,
+        "limit": 17000,
+        "message": "Minimum possible cost 20825 exceeds 17000"
+      },
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 21,
+    "agent": "budget",
+    "action": "approve",
+    "summary": "תוצאת סינון תקציבי מקדים בלבד",
+    "round": 2,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "destinations": [
+        "ATH"
+      ],
+      "lower_bounds": {
+        "ATH": 10125.0,
+        "LON": 20825.0
+      },
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 22,
+    "agent": "travel_agent",
+    "action": "revise",
+    "summary": "הסרת יעדים שנפסלו",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "destinations": [
+        "ATH"
+      ],
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 23,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת הצעת מסלול",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "destinations": [
+        "ATH"
+      ],
+      "excluded": [],
+      "feedback": [],
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 24,
+    "agent": "planning",
+    "action": "propose",
+    "summary": "הצעת מסלול מתוך המועמדים",
+    "round": 2,
+    "from": "planning",
+    "to": "travel_agent",
+    "details": {
+      "candidate_id": "T-ATH-F1/T-ATH-R1/H-ATH-2/economy",
+      "selection_source": "llm",
+      "candidate_count": 1,
+      "reason": "אתונה בחו״ל והעלות 16,885 ש״ח, בתוך התקציב; חלקו של רן 3,245 ש״ח. התוכנית כוללת טבע וחיי לילה, אך לא שקט, וארוחות מתועדות בארבעה ימים בלבד. נדרשת בדיקת נגישות לדנה; מגבלת הדרכון אושרה להרפיה.",
+      "plan": {
+        "scenario_id": "s4",
+        "status": "feasible",
+        "destination": "ATH",
+        "traveler_ids": [
+          "noa",
+          "dana",
+          "itai",
+          "ran",
+          "yael"
+        ],
+        "transport": [
+          {
+            "transport_id": "T-ATH-F1",
+            "date": "2027-03-07",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "itai",
+              "ran",
+              "yael"
+            ]
+          },
+          {
+            "transport_id": "T-ATH-R1",
+            "date": "2027-03-11",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "itai",
+              "ran",
+              "yael"
+            ]
+          }
+        ],
+        "lodging": [
+          {
+            "hotel_id": "H-ATH-2",
+            "check_in": "2027-03-07",
+            "check_out": "2027-03-11",
+            "rooms": [
+              {
+                "room_type": "double",
+                "traveler_ids": [
+                  "ran",
+                  "noa"
+                ]
+              },
+              {
+                "room_type": "double",
+                "traveler_ids": [
+                  "dana",
+                  "itai"
+                ]
+              },
+              {
+                "room_type": "single",
+                "traveler_ids": [
+                  "yael"
+                ]
+              }
+            ]
+          }
+        ],
+        "days": [
+          {
+            "date": "2027-03-07",
+            "items": [
+              {
+                "activity_id": "A-ATH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ATH-04",
+                "start": "13:45",
+                "end": "15:45",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ATH-08",
+                "start": "20:30",
+                "end": "23:30",
+                "traveler_ids": [
+                  "itai"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-08",
+            "items": [
+              {
+                "activity_id": "A-ATH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-09",
+            "items": [
+              {
+                "activity_id": "A-ATH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-10",
+            "items": [
+              {
+                "activity_id": "A-ATH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-11",
+            "items": []
+          }
+        ],
+        "documents": [],
+        "budget": {
+          "total": 16885.0,
+          "by_category": {
+            "transport": 6500,
+            "lodging": 6160.0,
+            "activities": 3600,
+            "documents": 0,
+            "local_transport": 625
+          }
+        },
+        "tradeoffs": [
+          {
+            "issue": "הקצאת חדרים",
+            "decision": "חדרים זוגיים ככל האפשר וחדר יחיד לפי הצורך",
+            "reason": "הנחת תכנון בהיעדר העדפות שיבוץ מפורשות."
+          },
+          {
+            "traveler_id": "noa",
+            "issue": "שקט",
+            "decision": "לא שולב בתוכנית",
+            "reason": "המלון שנבחר אינו מוגדר שקט במאגר."
+          },
+          {
+            "traveler_id": "noa",
+            "issue": "טבע",
+            "decision": "שולב בתוכנית",
+            "reason": "בהתאם לפריטים שנבחרו ולמסגרת התקציב."
+          },
+          {
+            "traveler_id": "itai",
+            "issue": "חיי לילה",
+            "decision": "שולב בתוכנית",
+            "reason": "בהתאם לפריטים שנבחרו ולמסגרת התקציב."
+          },
+          {
+            "issue": "ימים ללא פעילות ארוחה",
+            "decision": "ארוחות מתועדות ב-4 ימים מתוך 5",
+            "reason": "יתר הארוחות לא שוריינו ולא הומצאו עבורן פריטים או מחירים."
+          }
+        ]
+      },
+      "fallback_reason": null,
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 25,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת בדיקה עצמאית",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "candidate_id": "T-ATH-F1/T-ATH-R1/H-ATH-2/economy",
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 26,
+    "agent": "budget",
+    "action": "approve",
+    "summary": "אישור הבדיקה",
+    "round": 2,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "report": {
+        "agent": "budget",
+        "status": "approve",
+        "total": 16885.0,
+        "by_category": {
+          "transport": 6500.0,
+          "lodging": 6160.0,
+          "activities": 3600.0,
+          "documents": 0.0,
+          "local_transport": 625.0
+        },
+        "per_traveler": {
+          "noa": 3245.0,
+          "dana": 3245.0,
+          "itai": 3345.0,
+          "ran": 3245.0,
+          "yael": 3805.0
+        },
+        "limits": {
+          "group_budget_ils": 17000,
+          "personal_budgets": {
+            "ran": 4500
+          }
+        },
+        "violations": []
+      },
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 27,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת בדיקה עצמאית",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "compliance",
+    "details": {
+      "candidate_id": "T-ATH-F1/T-ATH-R1/H-ATH-2/economy",
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 28,
+    "agent": "compliance",
+    "action": "approve",
+    "summary": "אישור הבדיקה",
+    "round": 2,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "report": {
+        "agent": "compliance",
+        "status": "approve",
+        "violations": []
+      },
+      "relaxes": [
+        "passport"
+      ]
+    }
+  },
+  {
+    "step": 29,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "חלופה מלאה שעברה בדיקה תחת תנאי מפורש",
+    "round": 2,
+    "from": "travel_agent",
+    "to": "human",
+    "details": {
+      "relaxes": [
+        "passport"
+      ],
+      "total": 16885.0
+    }
+  },
+  {
+    "step": 30,
+    "agent": "travel_agent",
+    "action": "revise",
+    "summary": "בדיקת חלופה מותנית: אישור הנהלה ליעד בארץ",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 31,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת מסגרת תקציב",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 32,
+    "agent": "budget",
+    "action": "propose",
+    "summary": "מסגרת התקציב הקבוצתי והאישי",
+    "round": 3,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "limits": {
+        "group_budget_ils": 17000,
+        "personal_budgets": {
+          "ran": 4500
+        }
+      },
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 33,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בדיקת היעדים המותרים",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "compliance",
+    "details": {
+      "destinations": [
+        "ETH",
+        "ATH",
+        "LON"
+      ],
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 34,
+    "agent": "compliance",
+    "action": "veto",
+    "summary": "יעד ATH נפסל לפי אילוצי התרחיש",
+    "round": 3,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destination": "ATH",
+      "violations": [
+        {
+          "code": "passport",
+          "traveler_id": "yael",
+          "message": "ATH: passport valid until 2027-05-20; required 2027-06-11"
+        }
+      ],
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 35,
+    "agent": "compliance",
+    "action": "approve",
+    "summary": "תוצאת בדיקת הכניסה",
+    "round": 3,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "destinations": [
+        "ETH",
+        "LON"
+      ],
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 36,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בדיקת חסם תחתון לעלות",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "destinations": [
+        "ETH",
+        "LON"
+      ],
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 37,
+    "agent": "budget",
+    "action": "veto",
+    "summary": "יעד LON נפסל בבדיקת העלות המקדימה",
+    "round": 3,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "destination": "LON",
+      "violation": {
+        "code": "budget",
+        "lower_bound": 20825.0,
+        "limit": 17000,
+        "message": "Minimum possible cost 20825 exceeds 17000"
+      },
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 38,
+    "agent": "budget",
+    "action": "approve",
+    "summary": "תוצאת סינון תקציבי מקדים בלבד",
+    "round": 3,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "destinations": [
+        "ETH"
+      ],
+      "lower_bounds": {
+        "ETH": 5000.0,
+        "LON": 20825.0
+      },
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 39,
+    "agent": "travel_agent",
+    "action": "revise",
+    "summary": "הסרת יעדים שנפסלו",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "destinations": [
+        "ETH"
+      ],
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 40,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת הצעת מסלול",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "planning",
+    "details": {
+      "destinations": [
+        "ETH"
+      ],
+      "excluded": [],
+      "feedback": [],
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 41,
+    "agent": "planning",
+    "action": "propose",
+    "summary": "הצעת מסלול מתוך המועמדים",
+    "round": 3,
+    "from": "planning",
+    "to": "travel_agent",
+    "details": {
+      "candidate_id": "T-ETH-B1/T-ETH-R2/H-ETH-2/economy",
+      "selection_source": "llm",
+      "candidate_count": 3,
+      "reason": "עלות של 15,840 ש״ח, כולל 3,030 ש״ח לרן, עם פעילות וארוחות בכל חמשת הימים. התוכנית משלבת טבע וחיי לילה, אך לא שקט; היא זולה מהחלופות ומציעה חמש פעילויות שונות. לא סופק משוב סוקרים; יש לוודא נגישות, צמחונות ותוקף דרכון ליעד.",
+      "plan": {
+        "scenario_id": "s4",
+        "status": "feasible",
+        "destination": "ETH",
+        "traveler_ids": [
+          "noa",
+          "dana",
+          "itai",
+          "ran",
+          "yael"
+        ],
+        "transport": [
+          {
+            "transport_id": "T-ETH-B1",
+            "date": "2027-03-07",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "itai",
+              "ran",
+              "yael"
+            ]
+          },
+          {
+            "transport_id": "T-ETH-R2",
+            "date": "2027-03-11",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "itai",
+              "ran",
+              "yael"
+            ]
+          }
+        ],
+        "lodging": [
+          {
+            "hotel_id": "H-ETH-2",
+            "check_in": "2027-03-07",
+            "check_out": "2027-03-11",
+            "rooms": [
+              {
+                "room_type": "double",
+                "traveler_ids": [
+                  "ran",
+                  "noa"
+                ]
+              },
+              {
+                "room_type": "double",
+                "traveler_ids": [
+                  "dana",
+                  "itai"
+                ]
+              },
+              {
+                "room_type": "single",
+                "traveler_ids": [
+                  "yael"
+                ]
+              }
+            ]
+          }
+        ],
+        "days": [
+          {
+            "date": "2027-03-07",
+            "items": [
+              {
+                "activity_id": "A-ETH-06",
+                "start": "13:30",
+                "end": "15:00",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ETH-04",
+                "start": "17:00",
+                "end": "19:00",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ETH-07",
+                "start": "20:30",
+                "end": "23:30",
+                "traveler_ids": [
+                  "itai"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-08",
+            "items": [
+              {
+                "activity_id": "A-ETH-01",
+                "start": "08:30",
+                "end": "11:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ETH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-09",
+            "items": [
+              {
+                "activity_id": "A-ETH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ETH-08",
+                "start": "13:45",
+                "end": "15:45",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-10",
+            "items": [
+              {
+                "activity_id": "A-ETH-01",
+                "start": "08:30",
+                "end": "11:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ETH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2027-03-11",
+            "items": [
+              {
+                "activity_id": "A-ETH-06",
+                "start": "12:00",
+                "end": "13:30",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              },
+              {
+                "activity_id": "A-ETH-08",
+                "start": "13:45",
+                "end": "15:45",
+                "traveler_ids": [
+                  "noa",
+                  "dana",
+                  "itai",
+                  "ran",
+                  "yael"
+                ]
+              }
+            ]
+          }
+        ],
+        "documents": [],
+        "budget": {
+          "total": 15840.0,
+          "by_category": {
+            "transport": 2000,
+            "lodging": 7600.0,
+            "activities": 6240,
+            "documents": 0,
+            "local_transport": 0
+          }
+        },
+        "tradeoffs": [
+          {
+            "issue": "הקצאת חדרים",
+            "decision": "חדרים זוגיים ככל האפשר וחדר יחיד לפי הצורך",
+            "reason": "הנחת תכנון בהיעדר העדפות שיבוץ מפורשות."
+          },
+          {
+            "traveler_id": "noa",
+            "issue": "שקט",
+            "decision": "לא שולב בתוכנית",
+            "reason": "המלון שנבחר אינו מוגדר שקט במאגר."
+          },
+          {
+            "traveler_id": "noa",
+            "issue": "טבע",
+            "decision": "שולב בתוכנית",
+            "reason": "בהתאם לפריטים שנבחרו ולמסגרת התקציב."
+          },
+          {
+            "traveler_id": "itai",
+            "issue": "חיי לילה",
+            "decision": "שולב בתוכנית",
+            "reason": "בהתאם לפריטים שנבחרו ולמסגרת התקציב."
+          }
+        ]
+      },
+      "fallback_reason": null,
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 42,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת בדיקה עצמאית",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "budget",
+    "details": {
+      "candidate_id": "T-ETH-B1/T-ETH-R2/H-ETH-2/economy",
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 43,
+    "agent": "budget",
+    "action": "approve",
+    "summary": "אישור הבדיקה",
+    "round": 3,
+    "from": "budget",
+    "to": "travel_agent",
+    "details": {
+      "report": {
+        "agent": "budget",
+        "status": "approve",
+        "total": 15840.0,
+        "by_category": {
+          "transport": 2000.0,
+          "lodging": 7600.0,
+          "activities": 6240.0,
+          "documents": 0.0,
+          "local_transport": 0.0
+        },
+        "per_traveler": {
+          "noa": 3030.0,
+          "dana": 3030.0,
+          "itai": 3120.0,
+          "ran": 3030.0,
+          "yael": 3630.0
+        },
+        "limits": {
+          "group_budget_ils": 17000,
+          "personal_budgets": {
+            "ran": 4500
+          }
+        },
+        "violations": []
+      },
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 44,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "בקשת בדיקה עצמאית",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "compliance",
+    "details": {
+      "candidate_id": "T-ETH-B1/T-ETH-R2/H-ETH-2/economy",
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 45,
+    "agent": "compliance",
+    "action": "approve",
+    "summary": "אישור הבדיקה",
+    "round": 3,
+    "from": "compliance",
+    "to": "travel_agent",
+    "details": {
+      "report": {
+        "agent": "compliance",
+        "status": "approve",
+        "violations": []
+      },
+      "relaxes": [
+        "abroad_only"
+      ]
+    }
+  },
+  {
+    "step": 46,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "חלופה מלאה שעברה בדיקה תחת תנאי מפורש",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "human",
+    "details": {
+      "relaxes": [
+        "abroad_only"
+      ],
+      "total": 15840.0
+    }
+  },
+  {
+    "step": 47,
+    "agent": "travel_agent",
+    "action": "escalate",
+    "summary": "ממתין להחלטת נועה; שום חלופה לא אושרה לביצוע",
+    "round": 3,
+    "from": "travel_agent",
+    "to": "human",
+    "details": {
+      "question": "נועה, איזו חלופה תרצי לאשר: חידוש דרכון ואימות תוקפו לפני הנסיעה (ATH, 16885 ש״ח) או אישור הנהלה ליעד בארץ (ETH, 15840 ש״ח)?"
+    }
+  }
+]

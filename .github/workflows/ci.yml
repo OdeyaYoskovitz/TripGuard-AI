@@ -1,0 +1,53 @@
+name: TripGuard AI CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reliability:
+    name: Reliability and validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Check Python syntax
+        run: python -m compileall -q your_solution/yourProjectCode
+
+      - name: Run offline regression tests
+        working-directory: your_solution/yourProjectCode
+        run: python test_offline.py
+
+      - name: Run fault injection tests
+        working-directory: your_solution/yourProjectCode
+        run: python test_travel_agent.py
+
+      - name: Validate submitted trip plans
+        run: python instructions_and_data/selfValidationTool/validate.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Check dashboard JavaScript
+        working-directory: your_solution/yourProjectCode/dashboard
+        run: |
+          node --check data.js
+          node --check app.js
+          node --check replay-flow.js

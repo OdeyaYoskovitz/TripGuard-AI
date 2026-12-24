@@ -1,0 +1,40 @@
+{
+  "agent": "budget",
+  "status": "veto",
+  "total": 18600.0,
+  "by_category": {
+    "transport": 2800.0,
+    "lodging": 8400.0,
+    "activities": 7400.0,
+    "documents": 0.0,
+    "local_transport": 0.0
+  },
+  "per_traveler": {
+    "noa": 3810.0,
+    "dana": 3810.0,
+    "itai": 3460.0,
+    "ran": 3460.0,
+    "yael": 4060.0
+  },
+  "limits": {
+    "group_budget_ils": 30000,
+    "personal_budgets": {
+      "ran": 6000
+    }
+  },
+  "violations": [
+    {
+      "code": "budget_total_mismatch",
+      "claimed": 18500.0,
+      "actual": 18600.0
+    },
+    {
+      "code": "category_cost_mismatch",
+      "category": "activities",
+      "actual": 7400.0
+    }
+  ],
+  "recommendation": "Review the reported cost violations.",
+  "recommendation_source": "fallback",
+  "llm_error_type": "APIConnectionError"
+}

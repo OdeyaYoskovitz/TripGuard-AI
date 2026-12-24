@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TripGuard AI — Mission Control</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="replay-flow.css">
+
+    <script defer src="data.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="replay-flow.js"></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">TG</span>
+
+            <div>
+                <strong>
+                    TripGuard<span class="accent"> AI</span>
+                </strong>
+                <small>Mission Control</small>
+            </div>
+        </div>
+
+        <div class="top-status">
+            <span class="status-dot"></span>
+            <span id="data-status">Loading snapshot...</span>
+        </div>
+    </header>
+
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="sidebar-heading">SCENARIOS</div>
+            <div id="scenario-list" class="nav-list"></div>
+
+            <div class="sidebar-heading lab-heading">
+                RELIABILITY LAB
+            </div>
+
+            <div id="test-list" class="nav-list"></div>
+
+            <div class="sidebar-foot">
+                <strong>Data source</strong>
+                <span>Saved execution traces &amp; official validator</span>
+                <span id="snapshot-time"></span>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <section class="hero">
+                <div>
+                    <div id="hero-eyebrow" class="eyebrow">
+                        SYSTEM OVERVIEW
+                    </div>
+
+                    <h1 id="hero-title" dir="auto">TripGuard AI</h1>
+                    <p id="hero-subtitle" dir="auto"></p>
+                </div>
+
+                <div id="hero-status"></div>
+            </section>
+
+            <nav class="tabs" aria-label="Dashboard views">
+                <button class="tab active" data-view="overview">
+                    Overview
+                </button>
+
+                <button class="tab" data-view="replay">
+                    Agent Replay
+                </button>
+
+                <button class="tab" data-view="evaluation">
+                    Evaluation
+                </button>
+            </nav>
+
+            <section id="overview" class="view active">
+                <div id="global-metrics" class="metrics"></div>
+                <div id="overview-content"></div>
+            </section>
+
+            <section id="replay" class="view" hidden>
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Agent activity</h2>
+                            <p class="muted">
+                                Replaying the recorded execution
+                            </p>
+                        </div>
+
+                        <span
+                            id="replay-position"
+                            class="mono muted">
+                        </span>
+                    </div>
+
+                    <div id="agent-strip" class="agent-strip"></div>
+
+                    <div id="agent-flow" class="agent-flow" hidden>
+
+                        <div class="flow-message">
+                            <div class="flow-message-top">
+                                <span
+                                    id="flow-action"
+                                    class="flow-action">
+                                </span>
+
+                                <span
+                                    id="flow-route"
+                                    class="flow-route">
+                                </span>
+
+                                <span id="flow-meta"></span>
+                            </div>
+
+                            <p id="flow-summary" dir="auto"></p>
+                        </div>
+
+                        <div class="flow-network">
+
+                            <div class="flow-hub">
+                                <div
+                                    class="flow-node"
+                                    data-flow-node="travel_agent">
+
+                                    <strong>Orchestrator</strong>
+                                    <small>Coordination &amp; routing</small>
+                                    <span class="flow-role"></span>
+                                </div>
+                            </div>
+
+                            <div class="flow-trunk"></div>
+
+                            <div class="flow-branches">
+
+                                <div class="flow-branch">
+                                    <div
+                                        class="flow-link"
+                                        data-flow-link="budget">
+                                    </div>
+
+                                    <div
+                                        class="flow-node"
+                                        data-flow-node="budget">
+
+                                        <strong>Budget</strong>
+                                        <small>Cost verification</small>
+                                        <span class="flow-role"></span>
+                                    </div>
+                                </div>
+
+                                <div class="flow-branch">
+                                    <div
+                                        class="flow-link"
+                                        data-flow-link="compliance">
+                                    </div>
+
+                                    <div
+                                        class="flow-node"
+                                        data-flow-node="compliance">
+
+                                        <strong>Compliance</strong>
+                                        <small>Hard constraints</small>
+                                        <span class="flow-role"></span>
+                                    </div>
+                                </div>
+
+                                <div class="flow-branch">
+                                    <div
+                                        class="flow-link"
+                                        data-flow-link="planning">
+                                    </div>
+
+                                    <div
+                                        class="flow-node"
+                                        data-flow-node="planning">
+
+                                        <strong>Planning</strong>
+                                        <small>Candidate selection</small>
+                                        <span class="flow-role"></span>
+                                    </div>
+                                </div>
+
+                                <div class="flow-branch">
+                                    <div
+                                        class="flow-link"
+                                        data-flow-link="human">
+                                    </div>
+
+                                    <div
+                                        class="flow-node"
+                                        data-flow-node="human">
+
+                                        <strong>Human approval</strong>
+                                        <small>Decision gate</small>
+                                        <span class="flow-role"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flow-rounds">
+                            <button class="flow-round" data-round="1">
+                                <strong>Round 1</strong>
+                                <small></small>
+                            </button>
+
+                            <button class="flow-round" data-round="2">
+                                <strong>Round 2</strong>
+                                <small></small>
+                            </button>
+
+                            <button class="flow-round" data-round="3">
+                                <strong>Round 3</strong>
+                                <small></small>
+                            </button>
+                        </div>
+
+                        <div class="flow-jumps">
+                            <button class="flow-jump" data-jump="veto">
+                                Next veto <span></span>
+                            </button>
+
+                            <button class="flow-jump" data-jump="revise">
+                                Next revision <span></span>
+                            </button>
+
+                            <button class="flow-jump" data-jump="escalate">
+                                Next escalation <span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="playback">
+
+                        <button
+                            id="prev-step"
+                            class="button secondary"
+                            aria-label="Previous event">
+                            ←
+                        </button>
+
+                        <button
+                            id="play-replay"
+                            class="button primary">
+                            Play replay
+                        </button>
+
+                        <button
+                            id="next-step"
+                            class="button secondary"
+                            aria-label="Next event">
+                            →
+                        </button>
+
+                        <input
+                            id="replay-slider"
+                            type="range"
+                            min="0"
+                            max="0"
+                            value="0"
+                            aria-label="Replay event">
+                    </div>
+
+                </section>
+
+                <div class="replay-grid">
+                    <section class="panel">
+                        <h2>Execution timeline</h2>
+                        <div id="timeline" class="timeline"></div>
+                    </section>
+
+                    <section class="panel event-panel">
+                        <h2>Decision inspector</h2>
+                        <div id="event-summary"></div>
+
+                        <details open>
+                            <summary>Structured message</summary>
+                            <pre id="event-json"></pre>
+                        </details>
+                    </section>
+                </div>
+            </section>
+
+            <section id="evaluation" class="view" hidden>
+                <div id="evaluation-content"></div>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>

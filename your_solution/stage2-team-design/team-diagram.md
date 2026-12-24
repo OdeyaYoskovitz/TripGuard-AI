@@ -1,11 +1,23 @@
-# דיאגרמת הצוות
 
-> אפשר להחליף בתמונה (`team-diagram.png`). כאן שלד ב-Mermaid שמוצג אוטומטית ב-GitHub. הסוכנים לא מדברים זה עם זה: הכול עובר דרך סוכן הנסיעות.
+# TripGuard AI - Team Architecture
 
 ```mermaid
 flowchart TD
-    TA[סוכן הנסיעות]
-    A1[סוכן 1] <--> TA
-    A2[סוכן 2] <--> TA
-    A3[סוכן 3] <--> TA
+    S[Scenario JSON] --> O[Orchestrator]
+
+    O <-->|Budget limits and validation| B[Budget Agent]
+    O <-->|Constraints and validation| C[Compliance Agent]
+    O <-->|Proposal and revision| P[Planner Agent]
+
+    D[(Travel Dataset)] --> B
+    D --> C
+    D --> P
+
+    O --> T[(Execution Trace)]
+    O -->|Approved| R[Trip Plan]
+    O -->|Infeasible| H[Human Decision]
 ```
+
+ה-Orchestrator מנהל את סדר העבודה, מעביר הצעות לבדיקה ומחזיר הצעות שנפסלו לתיקון.
+
+הסוכנים אינם מתקשרים ישירות זה עם זה. כל התקשורת עוברת דרך ה-Orchestrator ונרשמת ביומן הריצה.
