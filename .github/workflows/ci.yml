@@ -36,6 +36,22 @@ jobs:
         working-directory: your_solution/yourProjectCode
         run: python test_travel_agent.py
 
+      - name: Test What-If Simulator
+        working-directory: your_solution/yourProjectCode
+        run: python test_what_if.py
+
+      - name: Test Human Decision Gate
+        working-directory: your_solution/yourProjectCode
+        run: python test_human_review.py
+
+      - name: Run stress and edge-case tests
+        working-directory: your_solution/yourProjectCode
+        run: python test_stress.py
+
+      - name: Run offline performance benchmark
+        working-directory: your_solution/yourProjectCode
+        run: python performance.py --runs 5
+
       - name: Validate submitted trip plans
         run: python instructions_and_data/selfValidationTool/validate.py
 
@@ -51,3 +67,7 @@ jobs:
           node --check data.js
           node --check app.js
           node --check replay-flow.js
+
+      - name: Verify official files remain unchanged
+        if: always()
+        run: git diff --exit-code HEAD -- instructions_and_data your_solution/outputs

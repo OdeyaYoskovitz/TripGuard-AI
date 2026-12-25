@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TripGuard AI | What-If Simulator</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #171c35;
+            --panel: #222a49;
+            --surface: #2b3557;
+            --line: #414c72;
+            --text: #f5f4fc;
+            --muted: #bbc2d8;
+            --accent: #f49ab5;
+            --green: #4ade80;
+            --amber: #fbbf24;
+            --red: #ff7d78;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.65 "Segoe UI", system-ui, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 5%;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(
+                110deg,
+                #222949,
+                #303a65 75%,
+                #3d3051
+            );
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 750;
+            direction: ltr;
+        }
+
+        .brand b {
+            color: var(--accent);
+        }
+
+        .mode {
+            color: var(--green);
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1380px;
+            margin: auto;
+            padding: 34px 24px;
+        }
+
+        h1, h2, h3, p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 44px);
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 16px;
+        }
+
+        .muted, small {
+            color: var(--muted);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr);
+            gap: 22px;
+            margin-top: 28px;
+            align-items: start;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 23px;
+            background: var(--panel);
+        }
+
+        fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 17px;
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+        }
+
+        input:not([type="checkbox"]),
+        select {
+            width: 100%;
+            background: #19213b;
+            color: var(--text);
+            font: inherit;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+        }
+
+        .check {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        button {
+            background: var(--accent);
+            color: #242b4e;
+            border: 0;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #ffb8cd;
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid var(--line);
+            color: var(--text);
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background: var(--surface);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .actions {
+            display: grid;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .results {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .result {
+            display: grid;
+            gap: 14px;
+            align-content: start;
+            min-width: 0;
+        }
+
+        .result h2 {
+            margin: 0;
+        }
+
+        .state {
+            width: fit-content;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .feasible {
+            color: var(--green);
+            background: #153526;
+        }
+
+        .infeasible,
+        .unresolved {
+            color: var(--amber);
+            background: #3b3020;
+        }
+
+        .unverified {
+            color: var(--red);
+            background: #3b2028;
+        }
+
+        .amount {
+            font-size: 32px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .bar {
+            height: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--line);
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--green);
+            border-radius: 8px;
+        }
+
+        .line {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            padding: 9px 0;
+        }
+
+        .line strong {
+            text-align: left;
+        }
+
+        .notice {
+            border-right: 3px solid var(--amber);
+            background: #2a241a;
+            padding: 13px;
+            border-radius: 6px;
+        }
+
+        pre {
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #191f38;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 380px;
+            overflow: auto;
+            font-size: 12px;
+        }
+
+        summary {
+            cursor: pointer;
+            color: var(--accent);
+            padding: 6px 0;
+        }
+
+        .veto {
+            border-right: 2px solid var(--red);
+            padding: 8px 12px;
+            margin: 8px 0;
+            background: #2b3150;
+        }
+
+        #status {
+            color: var(--muted);
+            min-height: 26px;
+        }
+
+        .warning {
+            color: var(--amber);
+        }
+
+        .error,
+        #status.error {
+            color: var(--red);
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .compare {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 24px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        TripGuard <b>AI</b> / What-If Lab
+    </div>
+
+    <span class="mode">
+        Offline · ללא עלות API
+    </span>
+</header>
+
+<main>
+
+    <h1>מה יקרה אם נשנה את האילוצים?</h1>
+
+    <p class="muted">
+        השוואת שתי הרצות חדשות עם אותם סוכנים ואותו מנגנון
+        בחירה דטרמיניסטי. תוצאות ההגשה אינן משתנות.
+    </p>
+
+    <div class="layout">
+
+        <form id="form" class="panel">
+
+            <h2>הגדרות הניסוי</h2>
+
+            <fieldset id="fields" disabled>
+
+                <label>
+                    תרחיש
+
+                    <select id="scenario">
+                        <option value="s1">
+                            S1 — יוצאים לדרך
+                        </option>
+
+                        <option value="s2">
+                            S2 — סוף שבוע עמוס
+                        </option>
+
+                        <option value="s3">
+                            S3 — האותיות הקטנות
+                        </option>
+
+                        <option value="s4" selected>
+                            S4 — דרישות ההנהלה
+                        </option>
+                    </select>
+                </label>
+
+                <label>
+                    תקציב קבוצתי (₪)
+
+                    <input
+                        id="group"
+                        type="number"
+                        min="0"
+                        max="1000000"
+                        step="1"
+                        required
+                    >
+                </label>
+
+                <label>
+                    תקציב אישי של רן (₪)
+
+                    <input
+                        id="personal"
+                        type="number"
+                        min="0"
+                        max="1000000"
+                        step="1"
+                    >
+
+                    <small>ריק = ללא מגבלה</small>
+                </label>
+
+                <label>
+                    מקסימום מדרגות לדנה
+
+                    <input
+                        id="steps"
+                        type="number"
+                        min="0"
+                        max="10000"
+                        step="1"
+                    >
+
+                    <small>
+                        ריק = ללא מגבלה בניסוי ההיפותטי
+                    </small>
+                </label>
+
+                <label class="check">
+                    <input id="abroad" type="checkbox">
+                    נסיעה לחו״ל בלבד
+                </label>
+
+                <label>
+                    תוקף דרכון יעל (היפותטי)
+
+                    <input
+                        id="passport"
+                        type="date"
+                        required
+                    >
+                </label>
+
+                <div class="actions">
+
+                    <button type="submit">
+                        הרצת השוואה
+                    </button>
+
+                    <button
+                        class="secondary"
+                        id="reset"
+                        type="button"
+                    >
+                        איפוס לאילוצים המקוריים
+                    </button>
+
+                </div>
+
+            </fieldset>
+
+        </form>
+
+        <div class="results">
+
+            <p id="status" role="status" aria-live="polite">
+                טוען את תרחישי האתגר…
+            </p>
+
+            <div id="changes" class="panel" hidden></div>
+
+            <div id="compare" class="compare"></div>
+
+            <div id="delta" class="panel" hidden></div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const labels = {
+    group_budget_ils: "תקציב קבוצתי",
+    personal_budget_ils: "תקציב אישי",
+    max_steps: "מדרגות",
+    abroad_only: "חו״ל בלבד",
+    passport_expires: "תוקף דרכון"
+};
+
+const names = {
+    ETH: "אילת",
+    ATH: "אתונה",
+    LON: "לונדון"
+};
+
+const states = {
+    feasible: "תוכנית מאומתת",
+    infeasible: "נדרשת החלטה אנושית",
+    unresolved: "לא נמצא פתרון מאומת",
+    unverified: "בדיקת האימות נכשלה"
+};
+
+let scenarios = {};
+
+
+function node(tag, text, cls) {
+    const el = document.createElement(tag);
+
+    if (text !== undefined) {
+        el.textContent = text;
+    }
+
+    if (cls) {
+        el.className = cls;
+    }
+
+    return el;
+}
+
+
+function money(value) {
+    return new Intl.NumberFormat("he-IL", {
+        style: "currency",
+        currency: "ILS",
+        maximumFractionDigits: 0
+    }).format(value);
+}
+
+
+function fmt(value) {
+    if (value === null) {
+        return "ללא מגבלה";
+    }
+
+    if (typeof value === "boolean") {
+        return value ? "כן" : "לא";
+    }
+
+    return String(value);
+}
+
+
+function line(label, value) {
+    const el = node("div", undefined, "line");
+
+    el.append(
+        node("span", label, "muted"),
+        node("strong", value)
+    );
+
+    return el;
+}
+
+
+function reset() {
+    const s = scenarios[$("scenario").value];
+
+    $("group").value = s.group_budget_ils;
+    $("personal").value = s.personal_budget_ils ?? "";
+    $("steps").value = s.max_steps ?? "";
+    $("abroad").checked = s.abroad_only;
+    $("passport").value = s.passport_expires;
+
+    $("compare").replaceChildren();
+
+    $("changes").hidden = true;
+    $("delta").hidden = true;
+
+    $("status").className = "";
+
+    $("status").textContent =
+        "שני את אחד האילוצים ולחצי על הרצת השוואה.";
+}
+
+
+async function request(path, options) {
+    const response = await fetch(path, options);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error ?? "Request failed");
+    }
+
+    return data;
+}
+
+
+function renderResult(title, result, settings) {
+
+    const card = node(
+        "section",
+        undefined,
+        "panel result"
+    );
+
+    card.append(
+        node("h2", title),
+        node(
+            "span",
+            states[result.state] ?? result.state,
+            "state " + result.state
+        )
+    );
+
+    const plan = result.plan;
+    const trace = result.trace ?? [];
+
+    if (result.state === "feasible") {
+
+        const total = plan.budget.total;
+        const limit = settings.group_budget_ils;
+
+        card.append(
+            node(
+                "p",
+                names[plan.destination] ?? plan.destination
+            ),
+            node("p", money(total), "amount")
+        );
+
+        const bar = node("div", undefined, "bar");
+        const fill = node("i");
+
+        fill.style.width = (
+            limit > 0
+                ? Math.min(100, total / limit * 100)
+                : 0
+        ) + "%";
+
+        bar.append(fill);
+
+        card.append(
+            bar,
+            line("תקציב", money(limit)),
+            line("יתרה", money(limit - total))
+        );
+
+    } else if (result.state === "infeasible") {
+
+        card.append(
+            node(
+                "p",
+                plan.question_for_human,
+                "notice"
+            )
+        );
+
+        for (const alternative of plan.alternatives ?? []) {
+
+            card.append(
+                line(
+                    names[alternative.destination]
+                        ?? alternative.destination,
+                    money(alternative.budget.total)
+                )
+            );
+
+            card.append(
+                node(
+                    "small",
+                    "מותנה בשינוי: "
+                        + alternative.relaxes.join(", ")
+                )
+            );
+        }
+
+    } else {
+
+        card.append(
+            node(
+                "p",
+                result.reason
+                    ?? "התוצאה לא אושרה על ידי הבודק.",
+                "notice"
+            )
+        );
+
+        for (const failure of result.failures ?? []) {
+            card.append(
+                node("p", failure, "error")
+            );
+        }
+    }
+
+    const vetoes = trace.filter(
+        event => event.action === "veto"
+    );
+
+    card.append(
+        line(
+            "סבבים",
+            String(
+                Math.max(0, ...trace.map(event => event.round))
+            )
+        ),
+        line("אירועי פסילה", String(vetoes.length))
+    );
+
+    if (vetoes.length) {
+
+        const details = node("details");
+
+        details.append(
+            node("summary", "למה הסוכנים פסלו הצעות?")
+        );
+
+        for (const event of vetoes) {
+
+            const item = node("div", undefined, "veto");
+
+            item.append(
+                node(
+                    "h3",
+                    event.agent + " · Round " + event.round
+                ),
+                node("p", event.summary),
+                node(
+                    "pre",
+                    JSON.stringify(event.details, null, 2)
+                )
+            );
+
+            details.append(item);
+        }
+
+        card.append(details);
+    }
+
+    if (result.warnings?.length) {
+
+        const details = node("details");
+
+        details.append(
+            node(
+                "summary",
+                "הערות הבודק (" + result.warnings.length + ")"
+            )
+        );
+
+        for (const warning of result.warnings) {
+            details.append(
+                node("p", warning, "warning")
+            );
+        }
+
+        card.append(details);
+    }
+
+    const raw = node("details");
+
+    raw.append(
+        node("summary", "JSON ויומן ריצה"),
+        node("pre", JSON.stringify(result, null, 2))
+    );
+
+    card.append(raw);
+
+    return card;
+}
+
+
+$("form").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    $("fields").disabled = true;
+    $("status").className = "";
+
+    $("status").textContent =
+        "הסוכנים בודקים את שני המצבים…";
+
+    $("compare").replaceChildren();
+    $("changes").hidden = true;
+    $("delta").hidden = true;
+
+    const optional = id =>
+        $(id).value === ""
+            ? null
+            : Number($(id).value);
+
+    const payload = {
+        scenario_id: $("scenario").value,
+        group_budget_ils: Number($("group").value),
+        personal_budget_ils: optional("personal"),
+        max_steps: optional("steps"),
+        abroad_only: $("abroad").checked,
+        passport_expires: $("passport").value
+    };
+
+    try {
+
+        const result = await request("/api/simulate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        $("changes").replaceChildren(
+            node("h2", "שינויים ביחס לתרחיש המקורי")
+        );
+
+        let count = 0;
+
+        for (const [key, label] of Object.entries(labels)) {
+
+            const original = result.original_settings[key];
+            const modified = result.modified_settings[key];
+
+            if (original !== modified) {
+
+                $("changes").append(
+                    line(
+                        label,
+                        "מקורי: " + fmt(original)
+                            + " | חדש: " + fmt(modified)
+                    )
+                );
+
+                count++;
+            }
+        }
+
+        if (!count) {
+            $("changes").append(
+                node("p", "אין שינויים באילוצים.", "muted")
+            );
+        }
+
+        $("changes").hidden = false;
+
+        $("compare").append(
+
+            renderResult(
+                "תרחיש מקורי",
+                result.baseline,
+                result.original_settings
+            ),
+
+            renderResult(
+                "תרחיש לאחר שינוי",
+                result.experiment,
+                result.modified_settings
+            )
+        );
+
+        if (
+            result.baseline.state === "feasible"
+            && result.experiment.state === "feasible"
+        ) {
+
+            const difference =
+                result.experiment.plan.budget.total
+                - result.baseline.plan.budget.total;
+
+            const description =
+                difference > 0
+                    ? "תוספת"
+                    : difference < 0
+                        ? "חיסכון"
+                        : "ללא שינוי";
+
+            $("delta").replaceChildren(
+                node("h2", "הפרש עלויות"),
+                node(
+                    "p",
+                    money(Math.abs(difference))
+                        + " " + description,
+                    "amount"
+                )
+            );
+
+            $("delta").hidden = false;
+        }
+
+        $("status").textContent =
+            "ההשוואה הסתיימה. התוצאות תקפות רק לאילוצים שהוזנו בניסוי.";
+
+    } catch (error) {
+
+        $("status").className = "error";
+        $("status").textContent = error.message;
+
+    } finally {
+
+        $("fields").disabled = false;
+    }
+});
+
+
+$("scenario").addEventListener("change", reset);
+
+$("reset").addEventListener("click", reset);
+
+
+request("/api/scenarios")
+    .then(data => {
+
+        scenarios = Object.fromEntries(
+            data.scenarios.map(
+                scenario => [scenario.scenario_id, scenario]
+            )
+        );
+
+        reset();
+
+        $("fields").disabled = false;
+
+    })
+    .catch(error => {
+
+        $("status").className = "error";
+        $("status").textContent = error.message;
+
+    });
+
+</script>
+
+</body>
+</html>

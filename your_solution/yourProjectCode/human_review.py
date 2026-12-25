@@ -12,11 +12,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 
-
 PROJECT = Path(__file__).resolve().parent
 SOLUTION = PROJECT.parent
 DATA = SOLUTION.parent / "instructions_and_data"
-
 PLAN_PATH = SOLUTION / "outputs" / "trip_plan_s4.json"
 TRACE_PATH = SOLUTION / "outputs" / "trace_s4.json"
 DECISIONS = PROJECT / "human_decisions"
@@ -45,11 +43,15 @@ CONDITIONS = {
 
 
 def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return json.loads(
+        path.read_text(encoding="utf-8-sig")
+    )
 
 
 def fingerprint(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(
+        path.read_bytes()
+    ).hexdigest()
 
 
 def esc(value):
@@ -59,6 +61,7 @@ def esc(value):
 class ReviewSession:
 
     def __init__(self):
+
         self.plan = read_json(PLAN_PATH)
         self.trace = read_json(TRACE_PATH)
 
@@ -66,7 +69,9 @@ class ReviewSession:
             DATA / "scenarios" / "s4.json"
         )
 
-        self.world = validator.World(str(DATA / "data"))
+        self.world = validator.World(
+            str(DATA / "data")
+        )
 
         self.source_hash = fingerprint(PLAN_PATH)
         self.trace_hash = fingerprint(TRACE_PATH)
@@ -75,7 +80,9 @@ class ReviewSession:
         self.receipt = None
 
         if self.plan["status"] != "infeasible":
-            raise ValueError("S4 does not require human approval.")
+            raise ValueError(
+                "S4 does not require human approval."
+            )
 
         failures, _ = validator.check_trip_plan(
             self.world,
@@ -90,9 +97,13 @@ class ReviewSession:
         )
 
         if failures or trace_failures:
-            raise ValueError("Source run failed validation.")
+            raise ValueError(
+                "Source run failed validation."
+            )
+
 
     def verify_source(self):
+
         if (
             fingerprint(PLAN_PATH) != self.source_hash
             or fingerprint(TRACE_PATH) != self.trace_hash
@@ -100,6 +111,7 @@ class ReviewSession:
             raise ValueError(
                 "Source files changed. Restart the review."
             )
+
 
     def decide(self, choice, acknowledged):
 
@@ -112,7 +124,9 @@ class ReviewSession:
 
         record = {
             "scenario_id": self.plan["scenario_id"],
-            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "timestamp_utc": datetime.now(
+                timezone.utc
+            ).isoformat(),
             "agent": "human",
             "to": "travel_agent",
             "source_status": "infeasible",
@@ -122,17 +136,25 @@ class ReviewSession:
         }
 
         if choice == "reject":
+
             record["decision"] = "rejected_all"
             record["conditional_plan"] = None
 
         else:
+
             if not choice.isdigit():
-                raise ValueError("Choose a valid option.")
+                raise ValueError(
+                    "Choose a valid option."
+                )
 
             index = int(choice)
 
-            if not 0 <= index < len(self.plan["alternatives"]):
-                raise ValueError("Unknown alternative.")
+            if not 0 <= index < len(
+                self.plan["alternatives"]
+            ):
+                raise ValueError(
+                    "Unknown alternative."
+                )
 
             if not acknowledged:
                 raise ValueError(
@@ -180,6 +202,7 @@ class ReviewSession:
         )
 
         with path.open("x", encoding="utf-8") as file:
+
             json.dump(
                 record,
                 file,
@@ -191,9 +214,11 @@ class ReviewSession:
 
         return self.receipt
 
+
     def page(self):
 
         if self.receipt:
+
             record, path = self.receipt
 
             state = (
@@ -204,16 +229,23 @@ class ReviewSession:
 
             remaining = "".join(
                 f"<li>{esc(item)}</li>"
-                for item in record.get("pending_conditions", [])
+                for item in record.get(
+                    "pending_conditions", []
+                )
             )
 
             return f"""
                 <section class="panel">
-                    <div class="eyebrow">DECISION RECORDED</div>
+
+                    <div class="eyebrow">
+                        DECISION RECORDED
+                    </div>
 
                     <h1>{state}</h1>
 
-                    <p>ההחלטה נשמרה ביומן נפרד.</p>
+                    <p>
+                        ההחלטה נשמרה ביומן נפרד.
+                    </p>
 
                     <ul>{remaining}</ul>
 
@@ -223,19 +255,20 @@ class ReviewSession:
                         הפלט המקורי נשאר infeasible.
                     </p>
 
-                    <pre dir="ltr">
-{esc(path.relative_to(PROJECT))}
-                    </pre>
+                    <pre dir="ltr">{esc(path.relative_to(PROJECT))}</pre>
 
                     <p class="muted">
                         להחלטה חדשה, עצרי והפעילי מחדש את השרת.
                     </p>
+
                 </section>
             """
 
         options = []
 
-        for i, alt in enumerate(self.plan["alternatives"]):
+        for i, alt in enumerate(
+            self.plan["alternatives"]
+        ):
 
             city = CITIES.get(
                 alt["destination"],
@@ -263,7 +296,9 @@ class ReviewSession:
                         CONDITIONAL
                     </span>
 
-                    <h2>חלופה {i + 1} — {esc(city)}</h2>
+                    <h2>
+                        חלופה {i + 1} — {esc(city)}
+                    </h2>
 
                     <strong>{amount} ₪</strong>
 
@@ -278,6 +313,7 @@ class ReviewSession:
         )
 
         return f"""
+
             <section class="panel">
 
                 <div class="eyebrow">
@@ -291,16 +327,22 @@ class ReviewSession:
                 </p>
 
                 <details>
+
                     <summary>
                         מדוע התוכנית המקורית נפסלה?
                     </summary>
 
                     <ul>{blockers}</ul>
+
                 </details>
 
             </section>
 
-            <form method="post" action="/decision" class="panel">
+            <form
+                method="post"
+                action="/decision"
+                class="panel"
+            >
 
                 <input
                     type="hidden"
@@ -341,7 +383,10 @@ class ReviewSession:
 
                 </label>
 
-                <button class="button primary" type="submit">
+                <button
+                    class="button primary"
+                    type="submit"
+                >
                     תיעוד ההחלטה
                 </button>
 
@@ -352,7 +397,6 @@ class ReviewSession:
 def document(content):
 
     return f"""<!DOCTYPE html>
-
 <html lang="he" dir="rtl">
 
 <head>
@@ -379,16 +423,28 @@ def document(content):
         .option {{
             display: block;
             cursor: pointer;
+            transition:
+                background 0.2s,
+                border-color 0.2s;
+        }}
+
+        .option:hover {{
+            border-color: var(--accent);
         }}
 
         .option:has(input:checked) {{
             border-color: var(--accent);
-            background: #123047;
+            background: #3a3051;
+            box-shadow: 0 0 0 1px var(--accent);
+        }}
+
+        input[type="radio"],
+        input[type="checkbox"] {{
+            accent-color: var(--accent);
         }}
 
         .option input {{
             margin-left: 10px;
-            accent-color: var(--accent);
         }}
 
         .reject, .ack {{
@@ -411,6 +467,27 @@ def document(content):
             direction: ltr;
         }}
 
+        a {{
+            color: var(--accent);
+        }}
+
+        .button.primary:hover {{
+            background: #ffb8cd;
+        }}
+
+        @media (max-width: 600px) {{
+
+            main {{
+                margin: 20px auto;
+                padding: 0 14px;
+            }}
+
+            .alternative-grid {{
+                grid-template-columns: 1fr;
+            }}
+
+        }}
+
     </style>
 
 </head>
@@ -426,7 +503,8 @@ def document(content):
             <div>
 
                 <strong>
-                    TripGuard <span class="accent">AI</span>
+                    TripGuard
+                    <span class="accent">AI</span>
                 </strong>
 
                 <small>Human Decision Gate</small>
@@ -435,7 +513,9 @@ def document(content):
 
         </div>
 
-        <span class="muted">Local review</span>
+        <span class="muted">
+            Local review
+        </span>
 
     </header>
 
@@ -459,7 +539,10 @@ class ReviewHandler(BaseHTTPRequestHandler):
             "text/html; charset=utf-8"
         )
 
-        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Cache-Control",
+            "no-store"
+        )
 
         self.send_header(
             "Content-Length",
@@ -468,6 +551,7 @@ class ReviewHandler(BaseHTTPRequestHandler):
 
         self.end_headers()
         self.wfile.write(body)
+
 
     def do_GET(self):
 
@@ -499,11 +583,14 @@ class ReviewHandler(BaseHTTPRequestHandler):
             )
 
         else:
+
             self.send_error(404)
+
 
     def do_POST(self):
 
         if self.path != "/decision":
+
             self.send_error(404)
             return
 
@@ -516,7 +603,10 @@ class ReviewHandler(BaseHTTPRequestHandler):
             )
 
             if not 1 <= size <= 8192:
-                raise ValueError("Invalid request size.")
+
+                raise ValueError(
+                    "Invalid request size."
+                )
 
             form = parse_qs(
                 self.rfile.read(size).decode("utf-8")
@@ -528,7 +618,9 @@ class ReviewHandler(BaseHTTPRequestHandler):
                 token,
                 session.token
             ):
-                raise ValueError("Invalid review session.")
+                raise ValueError(
+                    "Invalid review session."
+                )
 
             choice = form.get("choice", [""])[0]
 
@@ -545,16 +637,32 @@ class ReviewHandler(BaseHTTPRequestHandler):
             )
 
             self.send_response(303)
-            self.send_header("Location", "/")
+
+            self.send_header(
+                "Location",
+                "/"
+            )
+
             self.end_headers()
 
         except (ValueError, OSError) as error:
 
             self.send_html(
-                f'<section class="panel">'
-                f'<p class="notice">{esc(error)}</p>'
-                '<a href="/">Return to review</a>'
-                '</section>',
+
+                f"""
+                <section class="panel">
+
+                    <p class="notice">
+                        {esc(error)}
+                    </p>
+
+                    <a href="/">
+                        חזרה למסך ההחלטה
+                    </a>
+
+                </section>
+                """,
+
                 400
             )
 
@@ -572,10 +680,13 @@ if __name__ == "__main__":
     print("Press Ctrl+C to stop.")
 
     try:
+
         server.serve_forever()
 
     except KeyboardInterrupt:
+
         pass
 
     finally:
+
         server.server_close()

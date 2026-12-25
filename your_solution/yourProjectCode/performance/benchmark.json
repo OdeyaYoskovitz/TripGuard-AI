@@ -1,0 +1,249 @@
+{
+  "generated_at_utc": "2026-12-25T11:42:41.056822+00:00",
+  "mode": "offline_deterministic_fallback",
+  "timing_scope": "Data loading, agent execution and official validation; excludes dashboard rendering and live API latency.",
+  "python_version": "3.14.0",
+  "platform": "Windows",
+  "runs_per_scenario": 5,
+  "total_runs": 20,
+  "official_files_unchanged": true,
+  "passed": true,
+  "scenarios": [
+    {
+      "scenario_id": "s1",
+      "expected_state": "feasible",
+      "states": {
+        "feasible": 5
+      },
+      "verified_runs": 5,
+      "expected_runs": 5,
+      "median_ms": 48.9,
+      "min_ms": 43.141,
+      "max_ms": 52.151,
+      "max_rounds": 1,
+      "max_trace_events": 16,
+      "max_vetoes": 1,
+      "selection_sources": {
+        "fallback": 5
+      },
+      "stable_plan": true,
+      "round_limit_ok": true,
+      "offline_only": true,
+      "passed": true,
+      "samples": [
+        {
+          "duration_ms": 48.9,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 52.043,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 52.151,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 46.483,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 43.141,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        }
+      ]
+    },
+    {
+      "scenario_id": "s2",
+      "expected_state": "feasible",
+      "states": {
+        "feasible": 5
+      },
+      "verified_runs": 5,
+      "expected_runs": 5,
+      "median_ms": 26.687,
+      "min_ms": 25.977,
+      "max_ms": 32.143,
+      "max_rounds": 1,
+      "max_trace_events": 17,
+      "max_vetoes": 2,
+      "selection_sources": {
+        "fallback": 5
+      },
+      "stable_plan": true,
+      "round_limit_ok": true,
+      "offline_only": true,
+      "passed": true,
+      "samples": [
+        {
+          "duration_ms": 32.143,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 17,
+          "vetoes": 2
+        },
+        {
+          "duration_ms": 26.679,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 17,
+          "vetoes": 2
+        },
+        {
+          "duration_ms": 25.977,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 17,
+          "vetoes": 2
+        },
+        {
+          "duration_ms": 26.8,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 17,
+          "vetoes": 2
+        },
+        {
+          "duration_ms": 26.687,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 17,
+          "vetoes": 2
+        }
+      ]
+    },
+    {
+      "scenario_id": "s3",
+      "expected_state": "feasible",
+      "states": {
+        "feasible": 5
+      },
+      "verified_runs": 5,
+      "expected_runs": 5,
+      "median_ms": 44.074,
+      "min_ms": 40.67,
+      "max_ms": 45.287,
+      "max_rounds": 1,
+      "max_trace_events": 16,
+      "max_vetoes": 1,
+      "selection_sources": {
+        "fallback": 5
+      },
+      "stable_plan": true,
+      "round_limit_ok": true,
+      "offline_only": true,
+      "passed": true,
+      "samples": [
+        {
+          "duration_ms": 44.074,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 42.678,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 44.612,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 45.287,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        },
+        {
+          "duration_ms": 40.67,
+          "state": "feasible",
+          "rounds": 1,
+          "trace_events": 16,
+          "vetoes": 1
+        }
+      ]
+    },
+    {
+      "scenario_id": "s4",
+      "expected_state": "infeasible",
+      "states": {
+        "infeasible": 5
+      },
+      "verified_runs": 5,
+      "expected_runs": 5,
+      "median_ms": 39.81,
+      "min_ms": 37.855,
+      "max_ms": 43.529,
+      "max_rounds": 3,
+      "max_trace_events": 47,
+      "max_vetoes": 7,
+      "selection_sources": {
+        "fallback": 10
+      },
+      "stable_plan": true,
+      "round_limit_ok": true,
+      "offline_only": true,
+      "passed": true,
+      "samples": [
+        {
+          "duration_ms": 42.456,
+          "state": "infeasible",
+          "rounds": 3,
+          "trace_events": 47,
+          "vetoes": 7
+        },
+        {
+          "duration_ms": 37.855,
+          "state": "infeasible",
+          "rounds": 3,
+          "trace_events": 47,
+          "vetoes": 7
+        },
+        {
+          "duration_ms": 38.436,
+          "state": "infeasible",
+          "rounds": 3,
+          "trace_events": 47,
+          "vetoes": 7
+        },
+        {
+          "duration_ms": 43.529,
+          "state": "infeasible",
+          "rounds": 3,
+          "trace_events": 47,
+          "vetoes": 7
+        },
+        {
+          "duration_ms": 39.81,
+          "state": "infeasible",
+          "rounds": 3,
+          "trace_events": 47,
+          "vetoes": 7
+        }
+      ]
+    }
+  ]
+}
