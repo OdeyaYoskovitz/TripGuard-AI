@@ -1,10 +1,62 @@
-# TripGuard AI
+﻿# TripGuard AI
 
 A reliable multi-agent travel planning system developed for Place-IL Academy Quest #2.
-Built with Python, OpenAI API (GPT-6.1 Terra and GPT-6 Luna), JavaScript, HTML and CSS.
-Features specialized agents, independent vetoes, deterministic validation, bounded retries, human-in-the-loop decisions, interactive agent replay, what-if simulation and performance analytics.
-Results: 4/4 scenario submissions passed the official validator, with automated regression, fault-injection and edge-case tests integrated into GitHub Actions.
-Run `python portal.py` for the interactive local application, or `python run.py --scenario all` to generate scenario outputs after completing the [setup instructions](your_solution/yourProjectCode/README.md).
+
+TripGuard AI combines AI-based planning with deterministic validation, independent agent vetoes, bounded retries and human approval.
+
+## Features
+
+- Multi-agent planning, budget and compliance agents.
+- Independent constraint validation and veto mechanisms.
+- Automatic revision with a maximum of three planning rounds.
+- Human-in-the-loop decision gate.
+- Interactive Mission Control dashboard.
+- Visual agent execution replay.
+- What-If Simulator for exploring constraint changes.
+- Travel Chat with source-based answers and follow-up questions.
+- Expandable floating chat window.
+- Offline fallback during model failures.
+- Automated reliability tests and performance benchmarking.
+- Continuous integration with GitHub Actions.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    S[Travel Scenario] --> O[Orchestrator]
+    O <--> P[Planning Agent]
+    O <--> B[Budget Agent]
+    O <--> C[Compliance Agent]
+    O --> V[Deterministic Validation]
+    V --> F[Verified Trip Plan]
+    V --> H[Human Decision Gate]
+```
+
+## Validation Results
+
+| Check | Result |
+|---|---|
+| Official Quest validator | 4/4 passed |
+| Automated tests | 45/45 passed |
+| Fault-injection tests | Passed |
+| Offline benchmark | 20/20 verified runs |
+
+Scenario S4 is reported as infeasible under its original constraints.
+The official validator checks its output structure and conditional alternatives.
+
+## Technologies
+
+Python 3.14, OpenAI API, JavaScript, HTML, CSS, JSON, Git and GitHub Actions.
+
+## Getting Started
+
+See the [setup and execution guide](your_solution/yourProjectCode/README.md).
+
+## Scope
+
+The interactive extensions preserve the original Quest data and submitted outputs during simulations.
+
+The system uses the supplied travel dataset rather than live booking services. AI-generated explanations should be checked against their displayed sources.
 
 ---
 

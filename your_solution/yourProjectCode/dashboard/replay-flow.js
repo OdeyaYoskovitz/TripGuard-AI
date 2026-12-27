@@ -59,9 +59,9 @@
             actionNames[event.action] || event.action;
 
         route.textContent =
-            (labels[from] || from || "—")
+            (labels[from] || from || "N/A")
             + " → "
-            + (labels[to] || to || "—");
+            + (labels[to] || to || "N/A");
 
         summary.textContent = event.summary;
 

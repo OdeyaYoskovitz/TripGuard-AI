@@ -1,0 +1,1023 @@
+
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripGuard AI | Travel Chat</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #171c35;
+    --panel: #222a49;
+    --line: #414c72;
+    --text: #f5f4fc;
+    --muted: #bbc2d8;
+    --pink: #f49ab5;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #ff9590;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 5%;
+    background: linear-gradient(
+        110deg, #222949, #303a65 75%, #3d3051
+    );
+    border-bottom: 1px solid var(--line);
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 750;
+    direction: ltr;
+}
+
+.brand b {
+    color: var(--pink);
+}
+
+.readonly {
+    color: var(--green);
+    font-size: 13px;
+}
+
+main {
+    max-width: 1380px;
+    margin: auto;
+    padding: 26px 24px 40px;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+h1 {
+    font-size: clamp(29px, 4vw, 42px);
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+h2 {
+    font-size: 18px;
+}
+
+h3 {
+    font-size: 15px;
+}
+
+.muted, small {
+    color: var(--muted);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 24px;
+    align-items: start;
+}
+
+.panel {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+}
+
+.settings {
+    padding: 20px;
+    display: grid;
+    gap: 18px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+}
+
+select, textarea {
+    width: 100%;
+    background: #19213b;
+    color: var(--text);
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 10px;
+    margin-top: 5px;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #2b3455;
+    color: var(--text);
+    padding: 10px 13px;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--pink);
+}
+
+button:disabled,
+select:disabled,
+textarea:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 3px;
+}
+
+button.primary {
+    background: var(--pink);
+    color: #241c33;
+    font-weight: 750;
+    border-color: var(--pink);
+}
+
+.suggestions {
+    display: grid;
+    gap: 8px;
+}
+
+.suggestions button {
+    text-align: right;
+    font-size: 14px;
+}
+
+.chat {
+    min-width: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: clamp(530px, 70vh, 760px);
+}
+
+.chat-top {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.agent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    background: #403251;
+    color: var(--pink);
+    border: 1px solid #9f7193;
+    border-radius: 13px;
+    font-weight: 800;
+    direction: ltr;
+}
+
+.chat-top small {
+    display: block;
+    font-size: 12px;
+}
+
+.messages {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-color: #596183 transparent;
+    min-height: 0;
+}
+
+.message {
+    max-width: 94%;
+    padding: 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #293252;
+    align-self: flex-start;
+    overflow-wrap: anywhere;
+}
+
+.message.user {
+    background: #443451;
+    border-color: #805f80;
+    align-self: flex-end;
+}
+
+.author {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--pink);
+}
+
+.message-text {
+    white-space: pre-wrap;
+}
+
+.evidence {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+.evidence:first-of-type {
+    border-top: 0;
+}
+
+.answer-sources {
+    margin-top: 12px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+}
+
+.answer-sources .message-text {
+    font-size: 13px;
+}
+
+.answer-sources .source-path {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.evidence h3 {
+    margin-bottom: 4px;
+}
+
+details {
+    font-size: 12px;
+    margin-top: 8px;
+    color: var(--muted);
+}
+
+summary {
+    cursor: pointer;
+    color: var(--pink);
+}
+
+.source-path {
+    font-family: monospace;
+    direction: ltr;
+    text-align: left;
+    overflow-wrap: anywhere;
+    padding-top: 5px;
+}
+
+.badge {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    display: inline-block;
+    padding: 3px 7px;
+    margin-bottom: 8px;
+    background: #1a4933;
+    color: var(--green);
+}
+
+.badge.llm {
+    background: #403251;
+    color: var(--pink);
+}
+
+.badge.fallback {
+    background: #403720;
+    color: var(--amber);
+}
+
+.error {
+    color: var(--red);
+}
+
+.action-link {
+    display: inline-block;
+    color: var(--pink);
+    margin-top: 10px;
+    font-weight: 650;
+}
+
+.composer {
+    border-top: 1px solid var(--line);
+    padding: 14px 18px;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+    align-items: end;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 66px;
+    max-height: 150px;
+    margin: 0;
+}
+
+.composer button {
+    height: 48px;
+    min-width: 92px;
+}
+
+.hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+#count {
+    direction: ltr;
+    white-space: nowrap;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media(max-width: 780px) {
+    main {
+        padding: 20px 12px;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .settings {
+        gap: 12px;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .chat {
+        height: 650px;
+    }
+
+    .message {
+        max-width: 100%;
+    }
+
+    header {
+        padding: 16px 12px;
+    }
+}
+
+/* Compact floating chat suggestions. */
+
+body.tg-embedded #suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    gap: 5px;
+    padding: 0;
+}
+
+body.tg-embedded #suggestions button {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: center;
+    padding: 5px 6px;
+}
+
+@media(max-height: 430px) {
+    body.tg-embedded #suggestions {
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        TripGuard <b>AI</b> / Travel Chat
+    </div>
+
+    <span class="readonly">
+        קריאה בלבד · תוצאות שמורות
+    </span>
+</header>
+
+<main>
+
+    <h1>Ask TripGuard AI</h1>
+
+    <p class="muted">
+        שאלי בחופשיות על תוכניות הטיול,
+        התקציב והחלטות הסוכנים.
+    </p>
+
+    <div class="layout">
+
+        <aside class="panel settings">
+
+            <h2>הגדרות השיחה</h2>
+
+            <label for="scenario">
+                תרחיש
+
+                <select id="scenario">
+                    <option value="s1">
+                        S1: יוצאים לדרך
+                    </option>
+
+                    <option value="s2">
+                        S2: סוף שבוע עמוס
+                    </option>
+
+                    <option value="s3">
+                        S3: האותיות הקטנות
+                    </option>
+
+                    <option value="s4" selected>
+                        S4: דרישות ההנהלה
+                    </option>
+                </select>
+            </label>
+
+            <label for="mode">
+                מנגנון תשובה
+
+                <select id="mode">
+                    <option value="offline">
+                        Offline / ללא API
+                    </option>
+
+                    <option value="ai">
+                        AI / תשובה ממוקדת
+                    </option>
+                </select>
+            </label>
+
+            <small id="mode-note">
+                חיפוש מקומי בשאלות נתמכות.
+                אין עלות API.
+            </small>
+
+            <h2>שאלות להתחלה</h2>
+
+            <div
+                class="suggestions"
+                id="suggestions">
+            </div>
+
+        </aside>
+
+        <section
+            class="panel chat"
+            aria-label="שיחה עם סוכן הנסיעות">
+
+            <div class="chat-top">
+
+                <div class="agent">
+
+                    <div
+                        class="avatar"
+                        aria-hidden="true">
+                        TG
+                    </div>
+
+                    <div>
+                        <h2>סוכן הנסיעות</h2>
+
+                        <small id="context-label">
+                            תרחיש S4
+                        </small>
+                    </div>
+
+                </div>
+
+                <button id="clear" type="button">
+                    שיחה חדשה
+                </button>
+
+            </div>
+
+            <div
+                class="messages"
+                id="messages"
+                role="log"
+                aria-label="הודעות השיחה"
+                aria-live="polite">
+            </div>
+
+            <form id="chat-form" class="composer">
+
+                <label
+                    for="question"
+                    class="muted">
+                    השאלה שלך
+                </label>
+
+                <div class="input-row">
+
+                    <textarea
+                        id="question"
+                        required
+                        maxlength="500"
+                        placeholder="למשל, למה הסוכן פסל את ההצעה?"
+                        rows="2"></textarea>
+
+                    <button
+                        id="send"
+                        class="primary"
+                        type="submit">
+                        שליחה
+                    </button>
+
+                </div>
+
+                <div class="hint">
+
+                    <span>
+                        Enter לשליחה · Shift+Enter לשורה חדשה
+                    </span>
+
+                    <span id="count">0/500</span>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+
+const scenario = byId("scenario");
+const mode = byId("mode");
+const question = byId("question");
+const messages = byId("messages");
+const form = byId("chat-form");
+const send = byId("send");
+const clear = byId("clear");
+const suggestions = byId("suggestions");
+
+let busy = false;
+let previousIds = [];
+let previousQuestion = "";
+
+
+function element(tag, cls, value) {
+    const node = document.createElement(tag);
+
+    if (cls) {
+        node.className = cls;
+    }
+
+    if (value !== undefined) {
+        node.textContent = value;
+    }
+
+    return node;
+}
+
+
+function scrollMessages() {
+    messages.scrollTop = messages.scrollHeight;
+}
+
+
+function message(role, content) {
+    const card = element(
+        "article",
+        "message " + role
+    );
+
+    card.append(
+        element(
+            "div",
+            "author",
+            role === "user" ? "את" : "TripGuard AI"
+        )
+    );
+
+    if (content) {
+        card.append(
+            element("div", "message-text", content)
+        );
+    }
+
+    messages.append(card);
+
+    scrollMessages();
+
+    return card;
+}
+
+
+function updateCount() {
+    byId("count").textContent =
+        question.value.length + "/500";
+}
+
+
+function renderSuggestions() {
+    suggestions.replaceChildren();
+
+    const questions = scenario.value === "s4"
+        ? [
+            "למה לא אושרה התוכנית?",
+            "מה החלופות?",
+            "איזה סוכן פסל את ההצעה?",
+            "מה יקרה אם נגדיל את התקציב?"
+        ]
+        : [
+            "כמה עולה הטיול?",
+            "מה המסלול היומי?",
+            "איפה ישנים?",
+            "איזה סוכן פסל את ההצעה?"
+        ];
+
+    for (const text of questions) {
+        const button = element(
+            "button",
+            "",
+            text
+        );
+
+        button.type = "button";
+
+        button.addEventListener("click", () => {
+            if (busy) return;
+
+            question.value = text;
+
+            updateCount();
+
+            question.focus();
+        });
+
+        suggestions.append(button);
+    }
+}
+
+
+function resetConversation() {
+    if (busy) return;
+
+    previousIds = [];
+    previousQuestion = "";
+
+    messages.replaceChildren();
+
+    question.value = "";
+
+    updateCount();
+
+    byId("context-label").textContent =
+        "תרחיש " + scenario.value.toUpperCase();
+
+    renderSuggestions();
+
+    message(
+        "assistant",
+        "שלום! אפשר לשאול אותי על התקציב, המסלול, הפסילות והחלטות הסוכנים בתרחיש שנבחר."
+    );
+}
+
+
+function setBusy(value) {
+    busy = value;
+
+    scenario.disabled = value;
+    mode.disabled = value;
+    question.disabled = value;
+    send.disabled = value;
+    clear.disabled = value;
+
+    for (
+        const button of suggestions.querySelectorAll("button")
+    ) {
+        button.disabled = value;
+    }
+
+    send.textContent = value
+        ? "ממתין..."
+        : "שליחה";
+
+    messages.setAttribute(
+        "aria-busy",
+        String(value)
+    );
+}
+
+
+function renderEvidence(fact, showPath = false) {
+    const section = element(
+        "section",
+        "evidence"
+    );
+
+    section.append(
+        element("h3", "", fact.title)
+    );
+
+    section.append(
+        element("div", "message-text", fact.text)
+    );
+
+    if (showPath) {
+
+        section.append(
+            element(
+                "div",
+                "source-path",
+                fact.source
+            )
+        );
+
+    } else {
+
+        const details = element("details");
+
+        details.append(
+            element("summary", "", "מקור המידע")
+        );
+
+        details.append(
+            element("div", "source-path", fact.source)
+        );
+
+        section.append(details);
+    }
+
+    return section;
+}
+
+
+function renderAnswer(result, askedQuestion) {
+    const card = message("assistant");
+
+    const labels = {
+        llm: "AI · תשובה ממקורות",
+        offline: "Offline · מידע מתועד",
+        fallback: "Fallback · ללא תשובת מודל"
+    };
+
+    card.append(
+        element(
+            "span",
+            "badge " + result.source,
+            labels[result.source] || "מידע מתועד"
+        )
+    );
+
+    const facts = Array.isArray(result.evidence)
+        ? result.evidence
+        : [];
+
+    if (result.source === "llm") {
+
+        card.append(
+            element(
+                "div",
+                "message-text",
+                result.answer
+            )
+        );
+
+        if (facts.length) {
+
+            const details = element(
+                "details",
+                "answer-sources"
+            );
+
+            details.append(
+                element(
+                    "summary",
+                    "",
+                    "הצגת המקורות (" + facts.length + ")"
+                )
+            );
+
+            for (const fact of facts) {
+                details.append(
+                    renderEvidence(fact, true)
+                );
+            }
+
+            card.append(details);
+        }
+
+    } else if (facts.length) {
+
+        for (const fact of facts) {
+            card.append(renderEvidence(fact));
+        }
+
+    } else {
+
+        card.append(
+            element(
+                "div",
+                "message-text",
+                result.answer
+            )
+        );
+    }
+
+    if (result.link === "/what-if") {
+
+        const link = element(
+            "a",
+            "action-link",
+            "מעבר למעבדת התרחישים"
+        );
+
+        link.href = "/what-if";
+        link.target = "_top";
+
+        card.append(link);
+    }
+
+    previousIds = Array.isArray(result.evidence_ids)
+        ? result.evidence_ids.slice(0, 4)
+        : [];
+
+    previousQuestion = previousIds.length
+        ? askedQuestion
+        : "";
+
+    scrollMessages();
+}
+
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (busy) return;
+
+    const text = question.value.trim();
+
+    if (!text) return;
+
+    const payload = {
+        scenario_id: scenario.value,
+        question: text,
+        mode: mode.value,
+        previous_ids: previousIds,
+        previous_question: previousQuestion
+    };
+
+    message("user", text);
+
+    question.value = "";
+
+    updateCount();
+
+    setBusy(true);
+
+    const waiting = message(
+        "assistant",
+        payload.mode === "ai"
+            ? "מנסח תשובה על סמך הנתונים..."
+            : "בודק את המידע השמור..."
+    );
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "הבקשה נכשלה"
+            );
+        }
+
+        waiting.remove();
+
+        renderAnswer(result, text);
+
+    } catch (error) {
+
+        waiting.remove();
+
+        const card = message(
+            "assistant",
+            "לא ניתן להשלים את הבקשה כרגע. בדקי שהפורטל פועל ונסי שוב."
+        );
+
+        card.classList.add("error");
+
+        question.value = text;
+
+        updateCount();
+
+    } finally {
+
+        setBusy(false);
+
+        question.focus({
+            preventScroll: true
+        });
+
+        scrollMessages();
+    }
+});
+
+
+question.addEventListener(
+    "input",
+    updateCount
+);
+
+
+question.addEventListener("keydown", event => {
+
+    if (
+        event.key === "Enter"
+        && !event.shiftKey
+        && !event.isComposing
+    ) {
+        event.preventDefault();
+
+        if (!busy && question.value.trim()) {
+            form.requestSubmit();
+        }
+    }
+});
+
+
+mode.addEventListener("change", () => {
+
+    byId("mode-note").textContent =
+        mode.value === "ai"
+        ? "ניסוח AI לפי נתוני הפרויקט. כדאי לבדוק את המקורות. שימוש ב-API; גיבוי בעת תקלה."
+        : "חיפוש מקומי בשאלות נתמכות. אין עלות API.";
+});
+
+
+scenario.addEventListener(
+    "change",
+    resetConversation
+);
+
+clear.addEventListener(
+    "click",
+    resetConversation
+);
+
+resetConversation();
+
+</script>
+
+</body>
+</html>

@@ -1,16 +1,16 @@
+
 """Unified local interface for TripGuard AI."""
 
+import json
 from http.server import HTTPServer
 from urllib.parse import urlsplit
 
+import chat_agent
 import human_review as review
 import what_if
 
-
 PORT = 8770
-
 DASHBOARD = what_if.PROJECT / "dashboard"
-
 
 ASSETS = {
     "/styles.css": "text/css",
@@ -18,20 +18,20 @@ ASSETS = {
     "/data.js": "text/javascript",
     "/app.js": "text/javascript",
     "/replay-flow.js": "text/javascript",
+    "/chat-widget.css": "text/css",
+    "/chat-widget.js": "text/javascript",
 }
-
 
 NAV_ITEMS = (
     ("/", "מרכז הבקרה"),
     ("/replay", "פעילות הסוכנים"),
     ("/what-if", "מעבדת תרחישים"),
     ("/human", "החלטה אנושית"),
+    ("/chat", "צ'אט עם הסוכן"),
 )
-
 
 NAV_STYLE = """
 <style>
-
 .portal-nav {
     direction: rtl;
     display: flex;
@@ -74,8 +74,7 @@ body.portal-page .sidebar {
     height: 100vh;
 }
 
-@media (max-width: 720px) {
-
+@media(max-width: 720px) {
     .portal-nav {
         padding: 8px;
         gap: 5px;
@@ -90,33 +89,26 @@ body.portal-page .sidebar {
         height: auto;
         position: static;
     }
-
 }
-
 </style>
 """
 
-
 DASHBOARD_SCRIPT = """
 <script>
-
 document.addEventListener("DOMContentLoaded", () => {
+    const replay = document.getElementById("replay");
 
-    const replay =
-        document.getElementById("replay");
+    const overviewLink = document.querySelector(
+        '.portal-nav a[href="/"]'
+    );
 
-    const overviewLink =
-        document.querySelector('.portal-nav a[href="/"]');
+    const replayLink = document.querySelector(
+        '.portal-nav a[href="/replay"]'
+    );
 
-    const replayLink =
-        document.querySelector('.portal-nav a[href="/replay"]');
-
-    if (!replay || !overviewLink || !replayLink) {
-        return;
-    }
+    if (!replay || !overviewLink || !replayLink) return;
 
     function syncNav() {
-
         overviewLink.removeAttribute("aria-current");
         replayLink.removeAttribute("aria-current");
 
@@ -128,11 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (location.pathname === "/replay") {
-
-        document
-            .querySelector('.tab[data-view="replay"]')
-            ?.click();
-
+        document.querySelector(
+            '.tab[data-view="replay"]'
+        )?.click();
     }
 
     new MutationObserver(syncNav).observe(replay, {
@@ -141,19 +131,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     syncNav();
-
 });
-
 </script>
 """
 
 
 def add_navigation(page, active):
-
     links = []
 
     for path, label in NAV_ITEMS:
-
         current = (
             ' aria-current="page"'
             if path == active
@@ -170,9 +156,14 @@ def add_navigation(page, active):
         + '</nav>'
     )
 
+    widget_assets = (
+        '<link rel="stylesheet" href="/chat-widget.css">'
+        '<script src="/chat-widget.js" defer></script>'
+    )
+
     page = page.replace(
         "</head>",
-        NAV_STYLE + "</head>",
+        NAV_STYLE + widget_assets + "</head>",
         1
     )
 
@@ -189,7 +180,6 @@ def add_navigation(page, active):
     )
 
     if active in ("/", "/replay"):
-
         page = page.replace(
             "</body>",
             DASHBOARD_SCRIPT + "</body>",
@@ -199,13 +189,9 @@ def add_navigation(page, active):
     return page.encode("utf-8")
 
 
-class PortalHandler(
-    what_if.Handler,
-    review.ReviewHandler
-):
+class PortalHandler(what_if.Handler, review.ReviewHandler):
 
     def local_host(self):
-
         port = self.server.server_port
 
         return self.headers.get("Host") in (
@@ -213,9 +199,7 @@ class PortalHandler(
             f"localhost:{port}",
         )
 
-
     def send_html(self, content, status=200):
-
         content = content.replace(
             'href="/"',
             'href="/human"'
@@ -229,9 +213,7 @@ class PortalHandler(
             "text/html"
         )
 
-
     def send_header(self, keyword, value):
-
         if (
             keyword.lower() == "location"
             and self.path == "/decision"
@@ -241,11 +223,51 @@ class PortalHandler(
 
         super().send_header(keyword, value)
 
+    def chat_request(self):
+        origin = self.headers.get("Origin")
+
+        if origin and origin != f"http://{self.headers.get('Host')}":
+            return self.respond(
+                403,
+                {"error": "Local origin required."}
+            )
+
+        if self.headers.get_content_type() != "application/json":
+            return self.respond(
+                415,
+                {"error": "JSON required."}
+            )
+
+        try:
+            length = int(
+                self.headers.get("Content-Length", "0")
+            )
+
+            if not 0 < length <= 8192:
+                raise ValueError("Invalid request size.")
+
+            payload = json.loads(
+                self.rfile.read(length)
+            )
+
+            result = chat_agent.ask(payload)
+
+        except (ValueError, TypeError) as error:
+            return self.respond(
+                400,
+                {"error": str(error)}
+            )
+
+        except Exception:
+            return self.respond(
+                500,
+                {"error": "Chat request failed safely."}
+            )
+
+        return self.respond(200, result)
 
     def do_GET(self):
-
         if not self.local_host():
-
             return self.respond(
                 403,
                 {"error": "Local access only."}
@@ -253,11 +275,7 @@ class PortalHandler(
 
         self.path = urlsplit(self.path).path
 
-
-        # Mission Control and Agent Replay
-
         if self.path in ("/", "/replay"):
-
             page = (
                 DASHBOARD / "index.html"
             ).read_text(encoding="utf-8-sig")
@@ -268,11 +286,7 @@ class PortalHandler(
                 "text/html"
             )
 
-
-        # What-If Simulator
-
         if self.path == "/what-if":
-
             page = (
                 DASHBOARD / "what-if.html"
             ).read_text(encoding="utf-8-sig")
@@ -283,15 +297,20 @@ class PortalHandler(
                 "text/html"
             )
 
+        if self.path == "/chat":
+            page = (
+                DASHBOARD / "chat.html"
+            ).read_text(encoding="utf-8-sig")
 
-        # Human Decision Gate
+            return self.respond(
+                200,
+                add_navigation(page, "/chat"),
+                "text/html"
+            )
 
         if self.path == "/human":
-
             try:
-
                 if self.server.session is None:
-
                     self.server.session = review.ReviewSession()
 
                 return self.send_html(
@@ -299,35 +318,21 @@ class PortalHandler(
                 )
 
             except (ValueError, OSError, KeyError, TypeError):
-
                 return self.send_html(
-                    """
-                    <section class="panel">
-
-                        <h1>מסך ההחלטה אינו זמין</h1>
-
-                        <p>
-                            יש לוודא שקיימים תוצרי S4 תקינים.
-                        </p>
-
-                    </section>
-                    """,
+                    '<section class="panel">'
+                    '<h1>מסך ההחלטה אינו זמין</h1>'
+                    '<p>יש לוודא שקיימים תוצרי S4 תקינים.</p>'
+                    '</section>',
                     409
                 )
 
-
-        # Allowed static resources
-
         if self.path in ASSETS:
-
             try:
-
                 content = (
                     DASHBOARD / self.path[1:]
                 ).read_bytes()
 
             except OSError:
-
                 return self.respond(
                     404,
                     {"error": "File not found."}
@@ -339,24 +344,16 @@ class PortalHandler(
                 ASSETS[self.path]
             )
 
-
-        # Existing simulator endpoint
-
         if self.path == "/api/scenarios":
-
             return what_if.Handler.do_GET(self)
-
 
         return self.respond(
             404,
             {"error": "Not found."}
         )
 
-
     def do_POST(self):
-
         if not self.local_host():
-
             return self.respond(
                 403,
                 {"error": "Local access only."}
@@ -364,39 +361,23 @@ class PortalHandler(
 
         self.path = urlsplit(self.path).path
 
-
-        # Existing simulation logic
-
         if self.path == "/api/simulate":
-
             return what_if.Handler.do_POST(self)
 
-
-        # Existing human approval logic
+        if self.path == "/api/chat":
+            return self.chat_request()
 
         if self.path == "/decision":
-
             if self.server.session is None:
-
                 return self.send_html(
-                    """
-                    <section class="panel">
-
-                        <p>
-                            פתחי תחילה את מסך ההחלטה.
-                        </p>
-
-                        <a href="/human">
-                            מעבר למסך ההחלטה
-                        </a>
-
-                    </section>
-                    """,
+                    '<section class="panel">'
+                    '<p>פתחי תחילה את מסך ההחלטה.</p>'
+                    '<a href="/human">מעבר למסך ההחלטה</a>'
+                    '</section>',
                     400
                 )
 
             return review.ReviewHandler.do_POST(self)
-
 
         return self.respond(
             404,
@@ -405,7 +386,6 @@ class PortalHandler(
 
 
 if __name__ == "__main__":
-
     with HTTPServer(
         ("127.0.0.1", PORT),
         PortalHandler
@@ -413,18 +393,11 @@ if __name__ == "__main__":
 
         server.session = None
 
-        print(
-            f"TripGuard AI: http://127.0.0.1:{PORT}/"
-        )
-
-        print(
-            "Local access only. Press Ctrl+C to stop."
-        )
+        print(f"TripGuard AI: http://127.0.0.1:{PORT}/")
+        print("Local access only. Press Ctrl+C to stop.")
 
         try:
-
             server.serve_forever()
 
         except KeyboardInterrupt:
-
             print("\nTripGuard AI stopped.")

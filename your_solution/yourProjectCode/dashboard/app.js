@@ -12,7 +12,7 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 }[char]));
 
 const money = value => value == null
-    ? "—"
+    ? "N/A"
     : "₪" + Number(value).toLocaleString("en-US", {
         maximumFractionDigits: 2
     });
@@ -31,7 +31,7 @@ const agents = {
     human: ["Human", "Decision"]
 };
 
-const label = id => agents[id]?.[0] || id || "—";
+const label = id => agents[id]?.[0] || id || "N/A";
 const name = id => DATA.catalog[id] || id;
 
 const badge = (text, state) =>
@@ -362,7 +362,7 @@ function travelDetails(plan) {
         <details>
             <summary>Recorded tradeoffs</summary>
             ${list(plan.tradeoffs.map(t =>
-                [t.issue, t.decision, t.reason].join(" — ")
+                [t.issue, t.decision, t.reason].join(" | ")
             ))}
         </details>
     `;

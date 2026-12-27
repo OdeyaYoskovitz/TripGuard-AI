@@ -297,7 +297,7 @@ class ReviewSession:
                     </span>
 
                     <h2>
-                        חלופה {i + 1} — {esc(city)}
+                        חלופה {i + 1}: {esc(city)}
                     </h2>
 
                     <strong>{amount} ₪</strong>

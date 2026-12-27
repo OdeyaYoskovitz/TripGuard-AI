@@ -1,0 +1,329 @@
+/* Floating chat launcher and compact embedded chat layout. */
+
+.tg-widget {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 10000;
+    direction: rtl;
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+    color: #f5f4fc;
+}
+
+.tg-launcher {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    background: #f49ab5;
+    color: #241c33;
+    border: 1px solid #f49ab5;
+    border-radius: 999px;
+    box-shadow: 0 6px 22px #080c2270;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.tg-launch-icon {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    background: #302941;
+    color: #f49ab5;
+    direction: ltr;
+}
+
+.tg-window {
+    position: absolute;
+    left: 0;
+    bottom: 62px;
+    width: min(420px, calc(100vw - 40px));
+    height: min(660px, calc(100dvh - 100px));
+    background: #222a49;
+    border: 1px solid #80617e;
+    border-radius: 16px;
+    box-shadow: 0 18px 64px #080c22a0;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.tg-window[hidden] {
+    display: none;
+}
+
+.tg-window-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    gap: 8px;
+    background: linear-gradient(110deg, #303a65, #3d3051);
+    border-bottom: 1px solid #414c72;
+}
+
+.tg-window-bar strong {
+    color: #f49ab5;
+    font-size: 15px;
+    direction: ltr;
+}
+
+.tg-window-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.tg-window-actions a,
+.tg-window-actions button {
+    background: transparent;
+    color: #f5f4fc;
+    border: 1px solid #68607d;
+    border-radius: 7px;
+    text-decoration: none;
+    padding: 5px 8px;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tg-widget :focus-visible {
+    outline: 2px solid #f49ab5;
+    outline-offset: 2px;
+}
+
+.tg-frame {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    display: block;
+    background: #171c35;
+}
+
+/* The existing full-screen chat runs inside the compact window. */
+
+body.tg-embedded {
+    height: 100dvh;
+    overflow: hidden;
+}
+
+body.tg-embedded > header,
+body.tg-embedded > .portal-nav,
+body.tg-embedded main > h1,
+body.tg-embedded main > p {
+    display: none;
+}
+
+body.tg-embedded main {
+    height: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+}
+
+body.tg-embedded .layout {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    margin: 0;
+    gap: 0;
+}
+
+body.tg-embedded .settings {
+    padding: 10px 12px;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 0;
+    border-width: 0 0 1px;
+}
+
+body.tg-embedded .settings > h2 {
+    display: none;
+}
+
+body.tg-embedded .settings label {
+    font-size: 12px;
+}
+
+body.tg-embedded .settings select {
+    padding: 7px 5px;
+    font-size: 12px;
+    min-width: 0;
+}
+
+body.tg-embedded #mode-note {
+    grid-column: 1 / -1;
+    font-size: 11px;
+}
+
+body.tg-embedded .suggestions {
+    grid-column: 1 / -1;
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 3px;
+}
+
+body.tg-embedded .suggestions button {
+    padding: 5px 8px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+body.tg-embedded .chat {
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+body.tg-embedded .chat-top {
+    padding: 7px 12px;
+}
+
+body.tg-embedded .chat-top h2,
+body.tg-embedded .chat-top .avatar {
+    display: none;
+}
+
+body.tg-embedded #clear {
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+body.tg-embedded .messages {
+    padding: 12px;
+    gap: 10px;
+}
+
+body.tg-embedded .message {
+    max-width: 96%;
+    padding: 9px 11px;
+    font-size: 14px;
+}
+
+body.tg-embedded .composer {
+    padding: 10px;
+}
+
+body.tg-embedded .composer textarea {
+    min-height: 52px;
+    font-size: 14px;
+    max-height: 85px;
+}
+
+body.tg-embedded .composer button {
+    min-width: 60px;
+    height: 42px;
+    font-size: 13px;
+}
+
+body.tg-embedded .hint {
+    font-size: 10px;
+}
+
+@media(max-width: 480px) {
+
+    .tg-widget {
+        left: 12px;
+        bottom: 12px;
+    }
+
+    .tg-window {
+        width: calc(100vw - 24px);
+        height: min(660px, calc(100dvh - 86px));
+    }
+}
+
+@media(max-height: 430px) {
+
+    body.tg-embedded .suggestions,
+    body.tg-embedded #mode-note,
+    body.tg-embedded .hint {
+        display: none;
+    }
+}
+/* Expand the existing chat without reloading it. */
+
+.tg-widget.tg-widget-expanded > .tg-window {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+}
+
+.tg-widget.tg-widget-expanded > .tg-launcher {
+    display: none;
+}
+
+@media (min-width: 781px) {
+    body.tg-embedded.tg-expanded main {
+        padding: 24px;
+        max-width: 1480px;
+        margin: auto;
+    }
+
+    body.tg-embedded.tg-expanded .layout {
+        grid-template-columns: 280px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    body.tg-embedded.tg-expanded .settings {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        align-self: start;
+        max-height: 100%;
+        overflow: auto;
+        padding: 20px;
+        gap: 14px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+    }
+
+    body.tg-embedded.tg-expanded .settings > h2 {
+        display: block;
+    }
+
+    body.tg-embedded.tg-expanded #suggestions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.tg-embedded.tg-expanded #suggestions button {
+        padding: 10px;
+        font-size: 14px;
+        text-align: right;
+    }
+
+    body.tg-embedded.tg-expanded .chat {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+    }
+
+    body.tg-embedded.tg-expanded .chat-top {
+        padding: 16px 20px;
+    }
+
+    body.tg-embedded.tg-expanded .chat-top h2 {
+        display: block;
+    }
+
+    body.tg-embedded.tg-expanded .chat-top .avatar {
+        display: grid;
+    }
+
+    body.tg-embedded.tg-expanded .messages {
+        padding: 20px;
+    }
+
+    body.tg-embedded.tg-expanded .message {
+        font-size: 15px;
+        padding: 13px 16px;
+    }
+}
