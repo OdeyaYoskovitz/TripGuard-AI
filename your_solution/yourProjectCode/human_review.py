@@ -113,7 +113,7 @@ class ReviewSession:
             )
 
 
-    def decide(self, choice, acknowledged):
+    def decide(self, choice, acknowledged, *, persist=True):
 
         if self.receipt is not None:
             raise ValueError(
@@ -194,6 +194,9 @@ class ReviewSession:
                 "validation": "passed_under_relaxations",
                 "conditional_plan": alternative,
             })
+
+        if not persist:
+            return record, None
 
         DECISIONS.mkdir(exist_ok=True)
 
