@@ -16,6 +16,7 @@ import portal
 import human_review as review
 import what_if
 import chat_agent
+import cloud_ai
 
 
 PORT = int(os.getenv("PORT", "8780"))
@@ -142,19 +143,28 @@ def handle(env, start):
                 portal.DASHBOARD / pages[path]
             ).read_text(encoding="utf-8-sig")
 
+            extra = []
+
             if path == "/chat":
-                page = re.sub(
-                    r'<option\s+value="ai"[^>]*>.*?</option>',
-                    "",
-                    page,
-                    flags=re.S
-                )
+                if not cloud_ai.enabled():
+                    page = re.sub(
+                        r'<option\s+value="ai"[^>]*>.*?</option>',
+                        "",
+                        page,
+                        flags=re.S
+                    )
+                elif cloud_ai.browser_id(env) is None:
+                    extra.append((
+                        "Set-Cookie",
+                        cloud_ai.new_cookie(URL.scheme == "https")
+                    ))
 
             return reply(
                 start,
                 200,
                 portal.add_navigation(page, path),
-                "text/html"
+                "text/html",
+                extra=extra
             )
 
         if path in portal.ASSETS:
@@ -349,11 +359,26 @@ def handle(env, start):
         return error(start, 400, "JSON object required.")
 
     if path == "/api/chat":
-        if payload.get("mode", "offline") != "offline":
-            return error(
-                start,
-                403,
-                "Live AI is disabled in the public demo."
+        mode = payload.get("mode", "offline")
+
+        if mode not in ("offline", "ai"):
+            return error(start, 400, "Invalid chat mode.")
+
+        if mode == "ai":
+            if not cloud_ai.enabled():
+                return error(
+                    start,
+                    403,
+                    "Live AI is disabled in the public demo."
+                )
+
+            client = cloud_ai.CloudAIClient(
+                cloud_ai.browser_id(env)
+            )
+
+            return reply(
+                start, 200,
+                chat_agent.ask(payload, client=client)
             )
 
         return reply(start, 200, chat_agent.ask(payload))

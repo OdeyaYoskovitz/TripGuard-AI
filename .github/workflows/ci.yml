@@ -52,6 +52,10 @@ jobs:
         working-directory: your_solution/yourProjectCode
         run: python test_chat_agent.py
 
+      - name: Test Cloud AI safeguards
+        working-directory: your_solution/yourProjectCode
+        run: python test_cloud_ai.py
+
       - name: Run offline performance benchmark
         working-directory: your_solution/yourProjectCode
         run: python performance.py --runs 5
