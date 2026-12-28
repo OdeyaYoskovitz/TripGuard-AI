@@ -1,8 +1,22 @@
-﻿# TripGuard AI
+# TripGuard AI
 
 A reliable multi-agent travel planning system developed for Place-IL Academy Quest #2.
 
 TripGuard AI combines AI-based planning with deterministic validation, independent agent vetoes, bounded retries and human approval.
+
+## Live Demo
+
+**[Launch TripGuard AI](https://tripguard-ai-wsco.onrender.com/)**
+
+Explore Mission Control, agent replay, What-If simulations,
+human review and source-grounded travel chat in the browser.
+
+The public AI chat is available through January 11, 2027,
+subject to usage limits. After expiration, the demo remains
+available in offline mode.
+
+Hosted on Render's free tier. The first request after inactivity
+may take 50 seconds or longer.
 
 ## Features
 
@@ -37,7 +51,8 @@ flowchart TD
 | Check | Result |
 |---|---|
 | Official Quest validator | 4/4 passed |
-| Automated tests | 45/45 passed |
+| Core automated tests | 45/45 passed |
+| Cloud safeguards (mocked API) | 12/12 passed |
 | Fault-injection tests | Passed |
 | Offline benchmark | 20/20 verified runs |
 
