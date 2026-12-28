@@ -16,7 +16,8 @@ class CloudAITests(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, {
             "CLOUD_AI_ENABLED": "1",
-            "CLOUD_OPENAI_API_KEY": "mock-key"
+            "CLOUD_OPENAI_API_KEY": "mock-key",
+            "CLOUD_AI_EXPIRES_AT": "2099-01-01T00:00:00+00:00"
         }))
 
         self.enterContext(
@@ -93,6 +94,27 @@ class CloudAITests(unittest.TestCase):
 
         self.assertTrue(result["status"].startswith("403"))
         self.sdk.OpenAI.assert_not_called()
+
+    def test_invalid_or_expired_deadline(self):
+        for deadline in (
+            None,
+            "invalid",
+            "2099-01-01T00:00:00",
+            "2000-01-01T00:00:00+00:00"
+        ):
+            with self.subTest(deadline=deadline):
+                if deadline is None:
+                    os.environ.pop("CLOUD_AI_EXPIRES_AT", None)
+                else:
+                    os.environ["CLOUD_AI_EXPIRES_AT"] = deadline
+
+                self.assertFalse(ai.enabled())
+                self.assertNotIn(
+                    'value="ai"', self.request("/chat")["body"]
+                )
+                result = self.request("/api/chat", {"mode": "ai"})
+                self.assertTrue(result["status"].startswith("403"))
+                self.sdk.OpenAI.assert_not_called()
 
     def test_signed_cookie(self):
         self.assertIsNotNone(self.user)

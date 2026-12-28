@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import time
+from datetime import datetime, timezone
 
 from collections import deque
 from http.cookies import CookieError, SimpleCookie
@@ -26,12 +27,22 @@ SIGNING_KEY = secrets.token_bytes(32)
 
 
 def enabled():
-    return (
+    if not (
         os.getenv("CLOUD_AI_ENABLED") == "1"
-        and bool(
-            os.getenv("CLOUD_OPENAI_API_KEY", "").strip()
+        and bool(os.getenv("CLOUD_OPENAI_API_KEY", "").strip())
+    ):
+        return False
+
+    try:
+        expires = datetime.fromisoformat(
+            os.environ["CLOUD_AI_EXPIRES_AT"]
         )
-    )
+        return (
+            expires.tzinfo is not None
+            and datetime.now(timezone.utc) < expires
+        )
+    except (KeyError, ValueError, OverflowError):
+        return False
 
 
 def signature(value):
